@@ -144,3 +144,62 @@ input,textarea,select{caret-color:var(--in)}
 .link{display:inline-flex;align-items:center;gap:8px}.link svg{width:18px;height:18px}
 
 .aviso{display:block;margin-top:8px;font-size:14px}
+
+/* --- Móvil (hasta 860 px): resultado primero, filtros en una hoja, agenda por día, semana girada */
+.hoja-fondo,.chips,.barra-opc,.giro,.hoja-cab,.hoja-pie{display:none}
+@media (max-width:860px){
+  .top{padding-top:20px}h1{font-size:clamp(34px,10vw,44px)}.ok{font-size:12px;padding:4px 10px;margin-left:4px}
+  .lead{font-size:13px;line-height:1.4;margin-top:8px}.top .link{margin-top:2px;min-height:40px;padding:6px 0;font-size:13px}
+  .chips{display:block;position:sticky;top:0;z-index:20;padding:8px 16px;background:linear-gradient(var(--papel) 78%,transparent)}
+  .chip{width:100%;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;border:1.5px solid var(--ci);border-radius:999px;background:#F0FBFE;color:var(--in);font:600 14px Poppins;cursor:pointer}
+  .chip .prog{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;text-align:left}
+  .chip .fil{display:inline-flex;align-items:center;gap:6px;flex:none}.chip svg{width:18px;height:18px}
+  .chip b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--in);color:#fff;font-size:12px}
+  .app{padding-top:4px}.out{padding-bottom:84px}
+  .count{font-size:15px;margin-bottom:12px}
+  /* hoja de filtros */
+  .hoja-fondo{display:block;position:fixed;inset:0;z-index:40;background:rgba(15,20,51,.55);opacity:0;pointer-events:none;transition:opacity .3s}
+  .hoja-fondo.on{opacity:1;pointer-events:auto}
+  .panel.hoja{position:fixed;inset:auto 0 0 0;z-index:41;max-height:88dvh;overflow:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;border:0;padding:0 20px;box-shadow:0 -12px 32px -12px rgba(15,20,51,.4);transform:translateY(105%);transition:transform .45s var(--ease),visibility 0s .45s;visibility:hidden}
+  .panel.hoja.abierta{transform:none;visibility:visible;transition:transform .45s var(--ease)}
+  .panel.hoja.rapida{transition:none}
+  .hoja-cab{display:grid;grid-template-columns:1fr auto;align-items:center;margin:0 -20px;padding:0 12px 4px 20px;position:sticky;top:0;background:var(--hoja);z-index:2}
+  .hoja-cab i{grid-column:1/-1;justify-self:center;width:40px;height:5px;border-radius:3px;background:var(--linea);margin:10px 0 6px}
+  .hoja-cab h2{font:700 18px Poppins}
+  .hoja-cab button{width:44px;height:44px;border-radius:50%;border:0;background:none;color:var(--in);display:grid;place-items:center;cursor:pointer}.hoja-cab button svg{width:22px;height:22px}
+  .hoja-pie{display:block;position:sticky;bottom:0;margin:0 -20px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--hoja);border-top:1px solid var(--linea)}
+  .hoja-pie .btn{width:100%;min-height:48px;border:0;border-radius:999px;font:700 15px Poppins;cursor:pointer}
+  .mats{max-height:none;overflow:visible}
+  .seg span,.days span{min-height:48px}
+  /* agenda por día */
+  .agenda .dias{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:6px;margin:4px 0 12px}
+  .dias button{min-height:56px;display:grid;place-items:center;gap:0;line-height:1.15;padding:6px 0;border-radius:12px;border:1.5px solid var(--bl-line);background:var(--bl);color:var(--in);font:600 14px Poppins;cursor:pointer}
+  .dias button small{font:500 10px "Martian Mono";opacity:.85}
+  .dias button[aria-pressed=true]{background:var(--in);color:#fff;border-color:var(--in)}
+  .dias button.vacio{opacity:.5}
+  .dia-lista{list-style:none;padding:0;min-height:260px}
+  .item{display:grid;grid-template-columns:54px 1fr;gap:10px}
+  .item .hora{font:500 12px/1.5 "Martian Mono";color:var(--suave);text-align:right;padding-top:12px}.item .hora b{display:block;color:var(--tinta);font-weight:600}
+  .bloque{border:1px solid;border-radius:12px;padding:10px 12px;display:grid;gap:2px;margin-bottom:6px}
+  .bloque b{font:700 15px/1.2 Poppins}.bloque span{font:500 12px "Martian Mono";opacity:.9;overflow-wrap:anywhere}
+  .hueco{margin:2px 0 8px 64px;font:500 12px "Martian Mono";color:var(--suave);display:flex;align-items:center;gap:8px}.hueco:before{content:"";width:18px;border-top:2px dashed var(--linea)}
+  .libre{display:grid;place-items:center;min-height:240px;color:var(--suave);text-align:center;gap:2px}.libre b{font:600 17px Poppins;color:var(--tinta)}
+  .acciones{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.acciones .copiar{flex:1 1 auto;justify-content:center}
+  /* barra de opciones */
+  .barra-opc{display:grid;grid-template-columns:56px 1fr 56px;gap:8px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:30;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--linea);transform:translateY(110%);transition:transform .3s var(--ease)}
+  .barra-opc.on{transform:none}
+  .barra-opc button{height:52px;border-radius:999px;border:1.5px solid var(--linea);background:var(--hoja);color:var(--in);display:grid;place-items:center;cursor:pointer}.barra-opc button svg{width:24px;height:24px}
+  .barra-opc button:disabled{opacity:.35;cursor:default}
+  .barra-opc .pos{height:52px;display:flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;background:var(--tinta);color:#fff;font:600 15px Poppins}.pos small{font:500 11px "Martian Mono";opacity:.7}
+  /* semana completa */
+  .giro{display:block;position:fixed;inset:0;z-index:80;background:var(--papel);overflow:hidden}
+  .lienzo{--ph:calc(100vh - 76px);--ph:calc(100dvh - 76px);position:absolute;inset:0;padding:10px 14px;display:flex;flex-direction:column;gap:4px}
+  .lienzo header{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}
+  .lienzo h2{font:700 16px Poppins}.lienzo h2 small{font:500 11px "Martian Mono";color:var(--suave);margin-left:10px}
+  .lienzo .semana{grid-template-columns:44px repeat(var(--n),minmax(0,1fr))}
+  .lienzo .blk{padding:5px 6px;font-size:11px;border-radius:9px}.lienzo .blk b{font-size:12px}.lienzo .blk span+span{display:block;font-size:10px}.lienzo .blk span:first-of-type{display:none}
+}
+@media (max-width:860px) and (orientation:portrait){
+  .lienzo{inset:auto;top:0;left:0;width:100vh;height:100vw;width:100dvh;height:100dvw;transform-origin:top left;transform:translateX(100vw) rotate(90deg);transform:translateX(100dvw) rotate(90deg);--ph:calc(100vw - 76px);--ph:calc(100dvw - 76px)}
+}
+@media (max-width:860px) and (prefers-reduced-motion:reduce){.panel.hoja,.barra-opc,.hoja-fondo{transition:none}}

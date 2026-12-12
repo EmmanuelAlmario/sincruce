@@ -17,7 +17,7 @@ const CLAVE = 'sincruce-tour-visto';
 export const tourVisto = () => { try { return !!localStorage.getItem(CLAVE); } catch { return false; } };
 const el = (id: string) => document.querySelector<HTMLElement>(`[data-tour=${id}]`);
 
-export function Tour({ onCerrar }: { onCerrar: () => void }) {
+export function Tour({ onCerrar, onPaso }: { onCerrar: () => void; onPaso?: (id: string) => void }) {
   const [pasos] = useState(() => PASOS.filter(([id]) => el(id)));
   const [i, setI] = useState(0);
   const [r, setR] = useState<DOMRect | null>(null);
@@ -34,9 +34,11 @@ export function Tour({ onCerrar }: { onCerrar: () => void }) {
   }, [i, pasos]);
 
   useLayoutEffect(() => {
-    const e = el(pasos[i][0])!;
-    e.scrollIntoView({ block: e.offsetHeight > innerHeight * 0.7 ? 'start' : 'center', behavior: 'instant' });
-    medir(); sig.current?.focus({ preventScroll: true });
+    onPaso?.(pasos[i][0]); // en móvil abre o cierra la hoja de filtros según el paso
+    const ir = () => { const e = el(pasos[i][0])!; e.scrollIntoView({ block: e.offsetHeight > innerHeight * 0.7 ? 'start' : 'center', behavior: 'instant' }); medir(); };
+    ir(); sig.current?.focus({ preventScroll: true });
+    const t = setTimeout(ir, 120); // la hoja tarda un instante en colocarse
+    return () => clearTimeout(t);
   }, [i]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     addEventListener('resize', medir); addEventListener('scroll', medir, { passive: true });

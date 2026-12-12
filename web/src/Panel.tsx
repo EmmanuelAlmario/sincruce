@@ -1,4 +1,5 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 import { D, DIAS, DIAS_LARGO, bonito, materiasBase, planes, porMat, porNombre, semestresDe, sinTildes } from './datos.ts';
 
 export type Prefs = { prio: 'eq' | 'hu' | 'di' | 'ta'; diasNo: Set<number>; desde: number; hasta: number; maxDias: number; maxHueco: number; sedeNo: Set<string> };
@@ -10,18 +11,29 @@ const toggle = <T,>(s: Set<T>, v: T) => { const n = new Set(s); n.has(v) ? n.del
 type Props = {
   plan: string; sem: string; marcadas: Set<string>; extras: Set<string>; sedes: string[]; prefs: Prefs;
   onPlan: (p: string) => void; onSem: (s: string) => void; onMarcadas: (s: Set<string>) => void; onExtra: (m: string) => void; onPrefs: (p: Prefs) => void;
+  movil?: boolean; abierta?: boolean; rapida?: boolean; verTxt?: string; onCerrar?: () => void; // en móvil el panel es una hoja desde abajo
 };
 
-export function Panel({ plan, sem, marcadas, extras, sedes, prefs, onPlan, onSem, onMarcadas, onExtra, onPrefs }: Props) {
+export function Panel({ plan, sem, marcadas, extras, sedes, prefs, onPlan, onSem, onMarcadas, onExtra, onPrefs, movil, abierta, rapida, verTxt, onCerrar }: Props) {
   const id = useId();
   const [buscar, setBuscar] = useState('');
   const mats = useMemo(() => [...new Set([...materiasBase(plan, sem), ...extras])].sort(porNombre), [plan, sem, extras]);
+  const hojaViva = !!movil && !!abierta && !rapida; // durante el recorrido no se atrapa el foco ni se bloquea la página
+  useEffect(() => {
+    if (!hojaViva) return;
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onCerrar?.();
+    document.body.style.overflow = 'hidden'; addEventListener('keydown', k);
+    return () => { document.body.style.overflow = ''; removeEventListener('keydown', k); };
+  }, [hojaViva, onCerrar]);
   const set = (p: Partial<Prefs>) => onPrefs({ ...prefs, ...p });
   const hora = (valor: number, cambia: (n: number) => void, opciones: [number, string][], t: string) => (
     <label>{t}<select value={valor} onChange={(e) => cambia(+e.target.value)}>{opciones.map(([v, n]) => <option key={v} value={v}>{n}</option>)}</select></label>
   );
-  return (
-    <form className="panel" autoComplete="off" aria-label="Tus materias y preferencias" onSubmit={(e) => e.preventDefault()}>
+  return (<>
+    {movil && <div className={`hoja-fondo${abierta ? ' on' : ''}`} onClick={onCerrar} aria-hidden="true" />}
+    <form className={`panel${movil ? ' hoja' : ''}${movil && abierta ? ' abierta' : ''}${rapida ? ' rapida' : ''}`} autoComplete="off" aria-label="Tus materias y preferencias" onSubmit={(e) => e.preventDefault()}
+      {...(movil ? { role: 'dialog', 'aria-modal': true, inert: !abierta } : {})}>
+      {movil && <div className="hoja-cab"><i aria-hidden="true" /><h2>Tus materias y preferencias</h2><button type="button" aria-label="Cerrar" onClick={onCerrar} ref={(b) => { if (hojaViva) b?.focus({ preventScroll: true }); }}><X aria-hidden="true" /></button></div>}
       <div className="row" data-tour="programa">
         <label>Programa
           <select value={plan} onChange={(e) => onPlan(e.target.value)}>
@@ -78,6 +90,7 @@ export function Panel({ plan, sem, marcadas, extras, sedes, prefs, onPlan, onSem
           </div>
         </>)}
       </fieldset>
+      {movil && <div className="hoja-pie"><button type="button" className="btn" onClick={onCerrar}>{verTxt ?? 'Listo'}</button></div>}
     </form>
-  );
+  </>);
 }
