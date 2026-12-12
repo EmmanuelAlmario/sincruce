@@ -1,0 +1,8 @@
+# generados (se rehacen con make datos)
+db/sincruce.db
+data/bloques.json
+__pycache__/
+.vercel/
+# los PDF originales traen nombres de docentes: nunca al repositorio
+*.pdf
+pdfs/

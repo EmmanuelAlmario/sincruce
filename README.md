@@ -1,0 +1,26 @@
+# sincruce · proyecto principal
+
+Generador de horarios sin cruce para el Tecnológico Comfenalco. Hecho por Claude como ayuda completa; el proyecto de aprendizaje de Ema vive en el vault (`40-proyectos/sincruce`). Ábrelo después de tu propio intento.
+
+## Cómo ejecutarlo
+```
+make serve          # http://localhost:4800/
+make test           # solver + carga
+make datos PDFS=ruta/a/pdfs   # regenera datos desde los PDF
+```
+Requiere `pdftotext` (poppler), Python 3 y Node. Sin dependencias de paquetes.
+
+## Qué hay
+| Carpeta | Contenido |
+|---|---|
+| `docs/` | Investigación, requisitos, solución con justificación, modelo de datos, pruebas |
+| `parser/` | `parse.py`: PDF (grilla `# CLASE`) a bloques |
+| `db/` | `schema.sql`, `load.py` (normaliza y carga SQLite), `export.py` |
+| `solver/` | Pruebas del solucionador (`solver.mjs` vive en `web/` para que el sitio sea autocontenido) |
+| `web/` | Interfaz estática |
+| `PRODUCT.md` | Contexto de producto con los supuestos marcados |
+
+Los PDF originales **no** están aquí (traen nombres de docentes). `web/datos.json` no tiene docentes.
+
+## Alcance
+Solo los 33 PDF con la grilla de Software de 2026-2. Docentes, mallas, RTF/DOCX/XLSX y cupos quedan fuera (ver `docs/02-requisitos.md`).
