@@ -23,7 +23,7 @@ Java 21, Spring Boot 4.2 y PostgreSQL. Guarda las opiniones; la pantalla sigue s
 ## Despliegue sugerido
 1. **Neon:** crear un proyecto, copiar la cadena de conexión y separar usuario, clave y host para las variables de arriba.
 2. **Render:** nuevo Web Service desde el repositorio, carpeta `api`, entorno Docker; poner las variables. Revisar que `/api/salud` responda.
-3. **Vercel:** importar el repositorio (el `vercel.json` ya trae los comandos de construcción). En Settings > Environment Variables poner `VITE_API_URL` con la dirección de Render (sin `/` al final) y volver a desplegar; en Render poner `SINCRUCE_CORS_ORIGIN` con la dirección de Vercel.
+3. **Vercel:** importar el repositorio (en Settings > General pon **Root Directory** = `web`; el `web/vercel.json` ya trae los comandos de construcción). En Settings > Environment Variables poner `VITE_API_URL` con la dirección de Render (sin `/` al final) y volver a desplegar; en Render poner `SINCRUCE_CORS_ORIGIN` con la dirección de Vercel.
 4. Entrar a `https://<api>/api/admin/opiniones` con usuario `admin` para leer las respuestas.
 
 ## Piloto
