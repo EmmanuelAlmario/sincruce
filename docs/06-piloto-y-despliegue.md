@@ -2,7 +2,7 @@
 
 ## Recorrido y opiniones
 - **Recorrido** (`web/src/Tour.tsx`): 8 pasos que resaltan una parte de la pantalla y explican para qué sirve. Se abre solo la primera visita (queda guardado en el navegador) y se reabre con «¿Cómo se usa?».
-- **Opinión** (`web/src/Opinion.tsx`): sección «Tu opinión» debajo del horario, con 5 preguntas abiertas y un contacto opcional. Cada envío lleva el programa, el semestre, la opción y cuántas combinaciones veía. Se envía a la API y, si falla, el estudiante puede mandarla por correo.
+- **Opinión** (`web/src/Opinion.tsx`): sección «Tu opinión» debajo del horario, con 5 preguntas abiertas y un contacto opcional. Cada envío lleva el programa, el semestre, la opción y cuántas combinaciones veía. La pantalla confirma al instante y entrega en segundo plano: reintenta con pausas (hasta unos 2 minutos, para cubrir el despertar de Render), guarda la opinión en el navegador mientras no llegue y la reenvía en la próxima visita. Al abrir la página también despierta la API. Si no logra entregarla avisa y ofrece el correo. Límite: si la respuesta se pierde después de que el servidor guardó, un reintento puede duplicar una opinión.
 
 ## API de opiniones (`api/`)
 Java 21, Spring Boot 4.2 y PostgreSQL. Guarda las opiniones; la pantalla sigue siendo estática.

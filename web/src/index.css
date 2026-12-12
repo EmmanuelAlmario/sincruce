@@ -142,3 +142,5 @@ input,textarea,select{caret-color:var(--in)}
 .pager button svg{width:18px;height:18px}
 .pager button{display:inline-grid;place-items:center}
 .link{display:inline-flex;align-items:center;gap:8px}.link svg{width:18px;height:18px}
+
+.aviso{display:block;margin-top:8px;font-size:14px}
