@@ -1,0 +1,20 @@
+# Todo el proyecto local: base, API y pantalla. Uso: docker compose up --build  ->  http://localhost:4800
+services:
+  db:
+    image: postgres:17
+    environment: { POSTGRES_DB: sincruce, POSTGRES_USER: sincruce, POSTGRES_PASSWORD: sincruce }
+    volumes: [dbdata:/var/lib/postgresql/data]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U sincruce"], interval: 3s, retries: 20 }
+  api:
+    build: ./api
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/sincruce
+      SINCRUCE_ADMIN_PASSWORD: ${SINCRUCE_ADMIN_PASSWORD:-cambia-esto}
+      SINCRUCE_CORS_ORIGIN: http://localhost:4800
+    ports: ["8080:8080"]
+  web:
+    image: nginx:alpine
+    volumes: ["./web:/usr/share/nginx/html:ro"]
+    ports: ["4800:80"]
+volumes: { dbdata: {} }

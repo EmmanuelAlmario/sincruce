@@ -6,3 +6,4 @@ __pycache__/
 # los PDF originales traen nombres de docentes: nunca al repositorio
 *.pdf
 pdfs/
+api/target/

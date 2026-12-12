@@ -6,3 +6,6 @@ test:
 	node solver/solver.test.mjs && python3 -I db/load.py >/dev/null && echo "ok · carga y dato de Software verificados"
 serve:
 	./serve.sh
+
+test-api:
+	cd api && mvn -q -B test

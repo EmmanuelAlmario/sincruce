@@ -1,0 +1,37 @@
+package co.sincruce.api;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import java.io.IOException;
+import java.util.ArrayDeque;
+import java.util.HashMap;
+import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.web.filter.OncePerRequestFilter;
+
+/**
+ * Tope de envíos por IP en la última hora. shortcut: vive en la memoria de UNA instancia (se reinicia al dormirse o redesplegar);
+ * con varias instancias, pasar el conteo a la base o a un Redis.
+ */
+@Component
+class RateLimitFilter extends OncePerRequestFilter {
+    private static final long HORA = 3_600_000L;
+    private final int tope; private final Map<String, ArrayDeque<Long>> envios = new HashMap<>();
+    RateLimitFilter(@Value("${sincruce.rate-limit-por-hora:5}") int tope) { this.tope = tope; }
+
+    @Override protected boolean shouldNotFilter(HttpServletRequest r) { return !(r.getMethod().equals("POST") && r.getRequestURI().equals("/api/opiniones")); }
+
+    @Override protected void doFilterInternal(HttpServletRequest req, HttpServletResponse res, FilterChain chain) throws IOException, jakarta.servlet.ServletException {
+        long ahora = System.currentTimeMillis();
+        boolean permitido;
+        synchronized (envios) {
+            if (envios.size() > 10_000) envios.clear(); // cota de memoria
+            var q = envios.computeIfAbsent(req.getRemoteAddr(), k -> new ArrayDeque<>());
+            while (!q.isEmpty() && ahora - q.peekFirst() > HORA) q.pollFirst();
+            permitido = q.size() < tope; if (permitido) q.addLast(ahora);
+        }
+        if (permitido) chain.doFilter(req, res); else { res.setHeader("Retry-After", "3600"); res.sendError(429, "Demasiados envíos. Intenta más tarde."); }
+    }
+}
