@@ -15,3 +15,6 @@ api/target/
 .neon
 node_modules/
 web/dist/
+neon.ts
+/package.json
+/package-lock.json
