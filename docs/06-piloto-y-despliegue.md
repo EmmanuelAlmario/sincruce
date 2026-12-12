@@ -2,11 +2,29 @@
 
 ## Recorrido y opiniones
 - **Recorrido** (`web/tour.js`): 8 pasos que resaltan una parte de la pantalla y explican para qué sirve. Se abre solo la primera visita (queda guardado en el navegador) y se reabre con «¿Cómo se usa?».
-- **Opinión** (`web/opinion.js`): sección «Tu opinión» debajo del horario, con 5 preguntas abiertas y un contacto opcional. Cada envío lleva el programa, el semestre, la opción y cuántas combinaciones veía.
-- **Dónde llegan las respuestas.** Una página estática no guarda nada sola, así que hay que elegir un destino:
-  - `ENDPOINT` vacío (hoy): se abre el correo del estudiante con la opinión ya redactada para `CORREO`. Funciona sin cuentas, pero depende de que el estudiante le dé enviar.
-  - `ENDPOINT` con la dirección de un servicio que reciba un POST con JSON (por ejemplo un formulario de Formspree, que se crea con una cuenta gratis y entrega las respuestas a un correo). Sirve para que llegue sin pasos extra. Ese servicio guarda las respuestas en sus servidores: está dicho en la sección, y no hay que pedir datos sensibles.
-- Mostrar las opiniones de otros estudiantes en la página necesitaría una base de datos y moderación; queda fuera del piloto.
+- **Opinión** (`web/opinion.js`): sección «Tu opinión» debajo del horario, con 5 preguntas abiertas y un contacto opcional. Cada envío lleva el programa, el semestre, la opción y cuántas combinaciones veía. Se envía a la API y, si falla, el estudiante puede mandarla por correo.
+
+## API de opiniones (`api/`)
+Java 21, Spring Boot 4.2 y PostgreSQL. Guarda las opiniones; la pantalla sigue siendo estática.
+
+| Ruta | Para qué |
+|---|---|
+| `POST /api/opiniones` | Recibe una opinión. Valida largo (1000 por respuesta) y exige al menos una respuesta. Tope de 5 envíos por IP por hora. |
+| `GET /api/admin/opiniones` | Lista paginada. Solo con clave (HTTP Basic, usuario `admin`). |
+| `GET /api/admin/opiniones.csv` | Exporta todo; neutraliza celdas que empiecen por `=`, `+`, `-` o `@` para que Excel no las ejecute como fórmula. |
+| `GET /api/salud` | Para que la plataforma sepa que está viva. |
+
+- **Base de datos:** el esquema vive en `api/src/main/resources/db/migration` (Flyway). El contacto (dato personal) va en su propia tabla, `opinion_contacto`, para poder borrarlo sin tocar la opinión.
+- **Variables:** `SPRING_DATASOURCE_URL` (`jdbc:postgresql://host/base?sslmode=require`), `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `SINCRUCE_ADMIN_PASSWORD` (sin ella el panel responde 503), `SINCRUCE_CORS_ORIGIN` (la dirección de la pantalla; admite varias separadas por coma) y `SINCRUCE_RATE_LIMIT`.
+- **Local:** `SINCRUCE_ADMIN_PASSWORD=algo docker compose up --build` levanta base, API y pantalla en `http://localhost:4800`. Pruebas: `make test-api` (usan un PostgreSQL real en contenedor).
+- **Medido en local:** arranca en unos 5 s y usa unos 250 MiB con un tope de 512 MB. No medido: el arranque en frío en Render, que además se duerme tras 15 minutos sin tráfico.
+- **Límite conocido:** el tope por IP vive en la memoria de una instancia; con varias instancias hay que pasarlo a la base.
+
+## Despliegue sugerido
+1. **Neon:** crear un proyecto, copiar la cadena de conexión y separar usuario, clave y host para las variables de arriba.
+2. **Render:** nuevo Web Service desde el repositorio, carpeta `api`, entorno Docker; poner las variables. Revisar que `/api/salud` responda.
+3. **Vercel:** publicar `web/`; en `web/opinion.js` poner en `API_URL` la dirección de Render y en `SINCRUCE_CORS_ORIGIN` la de Vercel.
+4. Entrar a `https://<api>/api/admin/opiniones` con usuario `admin` para leer las respuestas.
 
 ## Piloto
 - Empieza con 3 a 5 estudiantes de Software (único programa comprobado contra su PDF).

@@ -10,6 +10,8 @@ make datos PDFS=ruta/a/pdfs   # regenera datos desde los PDF
 ```
 Requiere `pdftotext` (poppler), Python 3 y Node. Sin dependencias de paquetes.
 
+Para levantar todo con base de datos: `SINCRUCE_ADMIN_PASSWORD=algo docker compose up --build` y abrir `http://localhost:4800`.
+
 ## Qué hay
 | Carpeta | Contenido |
 |---|---|
@@ -17,7 +19,8 @@ Requiere `pdftotext` (poppler), Python 3 y Node. Sin dependencias de paquetes.
 | `parser/` | `parse.py`: PDF (grilla `# CLASE`) a bloques |
 | `db/` | `schema.sql`, `load.py` (normaliza y carga SQLite), `export.py` |
 | `solver/` | Pruebas del solucionador (`solver.mjs` vive en `web/` para que el sitio sea autocontenido) |
-| `web/` | Interfaz estática |
+| `web/` | Interfaz estática: horarios, recorrido y formulario de opinión |
+| `api/` | API de opiniones: Java 21, Spring Boot y PostgreSQL (ver `docs/06`) |
 | `PRODUCT.md` | Contexto de producto con los supuestos marcados |
 
 Los PDF originales **no** están aquí (traen nombres de docentes). `web/datos.json` no tiene docentes.
