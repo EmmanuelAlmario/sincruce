@@ -1,19 +1,12 @@
 # 6. Piloto, comentarios y despliegue
 
-## Comentarios
-El botón «Enviar comentarios» de la pantalla abre:
-- el enlace de un formulario, si se pone en `FORM_URL` (`web/app.js`, línea 3); o
-- si está vacío, un correo ya redactado a `CORREO` (mismo archivo) con las preguntas y el contexto de la pantalla (programa, semestre, opción, cuántas combinaciones). Nada se guarda en el sitio.
-
-### Preguntas para un Google Form (cópialas tal cual)
-1. ¿Qué programa y semestre cursas?
-2. ¿Qué querías lograr al abrir sincruce?
-3. ¿Lo lograste? (sí / más o menos / no)
-4. ¿Qué no entendiste o te confundió?
-5. ¿Qué te faltó? (filtros, materias, tu programa, guardar el horario, exportar)
-6. Reconstruye un horario que hayas tenido de verdad en 2026-2: ¿el sistema lo reproduce? ¿En qué difiere?
-7. ¿Lo usarías al matricularte? ¿Por qué sí o no?
-8. Del 1 al 5, ¿qué tan fácil fue de usar? (opcional: tu nombre o correo si aceptas que te escriba)
+## Recorrido y opiniones
+- **Recorrido** (`web/tour.js`): 8 pasos que resaltan una parte de la pantalla y explican para qué sirve. Se abre solo la primera visita (queda guardado en el navegador) y se reabre con «¿Cómo se usa?».
+- **Opinión** (`web/opinion.js`): sección «Tu opinión» debajo del horario, con 5 preguntas abiertas y un contacto opcional. Cada envío lleva el programa, el semestre, la opción y cuántas combinaciones veía.
+- **Dónde llegan las respuestas.** Una página estática no guarda nada sola, así que hay que elegir un destino:
+  - `ENDPOINT` vacío (hoy): se abre el correo del estudiante con la opinión ya redactada para `CORREO`. Funciona sin cuentas, pero depende de que el estudiante le dé enviar.
+  - `ENDPOINT` con la dirección de un servicio que reciba un POST con JSON (por ejemplo un formulario de Formspree, que se crea con una cuenta gratis y entrega las respuestas a un correo). Sirve para que llegue sin pasos extra. Ese servicio guarda las respuestas en sus servidores: está dicho en la sección, y no hay que pedir datos sensibles.
+- Mostrar las opiniones de otros estudiantes en la página necesitaría una base de datos y moderación; queda fuera del piloto.
 
 ## Piloto
 - Empieza con 3 a 5 estudiantes de Software (único programa comprobado contra su PDF).
@@ -28,4 +21,4 @@ El sitio es la carpeta `web/` y no necesita compilar. `vercel.json` ya apunta a 
 2. Desde esta carpeta: `npx vercel` (vista previa) y, si todo se ve bien, `npx vercel --prod`.
 3. Al terminar, pon el enlace de producción en tu mensaje a los estudiantes.
 
-Antes de publicar, revisa que `CORREO` sea el que quieres que reciba los comentarios.
+Antes de publicar, decide el destino de las opiniones (ver arriba) y revisa que `CORREO` en `web/opinion.js` sea el que quieres.

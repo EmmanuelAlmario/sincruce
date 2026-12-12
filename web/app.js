@@ -1,7 +1,6 @@
 import { resolver } from './solver.mjs';
-// Formulario de comentarios: pega aquí el enlace de tu Google Form. Vacío = se abre un correo ya redactado.
-const FORM_URL = '';
-const CORREO = 'emanuelalmarionovoa@gmail.com';
+import { iniciarTour, tourVisto } from './tour.js';
+import { iniciarOpinion } from './opinion.js';
 const D = await (await fetch('datos.json')).json();
 const $ = (s) => document.querySelector(s);
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'], DIAS_L = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -68,14 +67,7 @@ function pintar(r, vacio) {
   R = r; pag = 0; mostrar();
 }
 let R = null, pag = 0;
-function comentarios() {
-  const ctx = `Programa: ${$('#plan').value} · semestre ${$('#sem').value} · opción ${pag + 1} de ${R.horarios.length} · ${R.total} combinaciones`;
-  const preguntas = ['1. ¿Qué querías lograr?', '2. ¿Lo lograste? (sí / más o menos / no)', '3. ¿Qué no entendiste o te confundió?', '4. ¿Qué te faltó (filtros, materias, tu programa)?', '5. ¿El horario que te salió coincide con uno real que hayas tenido? ¿En qué se diferencia?', '6. ¿Lo usarías al matricularte? ¿Por qué sí o no?'].join('\n');
-  $('#fbBox').hidden = false;
-  $('#fb').href = FORM_URL || `mailto:${CORREO}?subject=${encodeURIComponent('Comentarios sincruce (piloto)')}&body=${encodeURIComponent(`${preguntas}\n\n(Contexto, no lo borres: ${ctx})`)}`;
-}
 function mostrar() {
-  comentarios();
   $('#res').innerHTML = horario(R.horarios[pag], pag) + paginador();
 }
 // 1 2 3 … 30: siempre el primero, el último y los vecinos de la página actual
@@ -116,3 +108,6 @@ $('#res').addEventListener('click', (e) => {
 $('#f').addEventListener('submit', (e) => e.preventDefault());
 const sw = planes.find(([k]) => k === 'TDSOF_2022'); if (sw) $('#plan').value = sw[0];
 cargarSemestres();
+iniciarOpinion(() => ({ programa: $('#plan').value, semestre: $('#sem').value, opcion: R ? pag + 1 : null, combinaciones: R?.total ?? 0 }));
+$('#verTour').addEventListener('click', iniciarTour);
+if (!tourVisto()) iniciarTour();

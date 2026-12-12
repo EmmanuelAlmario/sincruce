@@ -92,9 +92,36 @@ input[type=checkbox],input[type=radio]{accent-color:var(--in);width:18px;height:
 .extra{margin-top:12px;font-weight:600}
 .extra input{font:500 15px Poppins;color:var(--tinta);background:var(--papel);border:1.5px solid var(--linea);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
 .extra input:hover{border-color:var(--ci)}
-.fb{background:var(--tinta);color:#fff;border-radius:var(--rad);padding:20px;display:grid;gap:14px;max-width:60ch;margin-bottom:24px}
-.fb p{color:#C9CDE6}.fb b{color:var(--ci2)}
 .btn{justify-self:start;display:inline-grid;place-items:center;min-height:44px;padding:0 20px;background:var(--ci);color:var(--ci-ink);font-weight:700;border-radius:10px;text-decoration:none;transition:background .2s}
 .btn:hover{background:var(--ci2)}
-.fb .btn:focus-visible{outline-color:var(--ci2)}
 .hint[hidden],.sub[hidden],.sedes[hidden]{display:none}
+
+.link{margin-top:12px;font:600 14px Poppins;color:var(--in);background:none;border:0;padding:10px 0;min-height:44px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.link:hover{color:var(--ci-ink)}
+.opinion{max-width:1180px;margin:0 auto 32px;padding:0 24px}
+.opinion>*{max-width:68ch}
+.opinion h2{font:600 clamp(26px,4vw,34px)/1.1 Poppins;letter-spacing:-.03em;color:var(--in);margin-bottom:10px}
+.op-intro{color:var(--suave);margin-bottom:18px;text-wrap:pretty}
+#op{display:grid;gap:16px;background:var(--hoja);border:1px solid var(--linea);border-radius:var(--rad);padding:20px;box-shadow:0 12px 28px -18px rgba(15,20,51,.4)}
+#op-campos{display:grid;gap:16px}
+#op textarea,#op input[name=contacto]{font:400 15px/1.5 Poppins;color:var(--tinta);background:var(--papel);border:1.5px solid var(--linea);border-radius:10px;padding:10px 12px;width:100%;resize:vertical}
+#op input[name=contacto]{min-height:44px}
+#op textarea:hover,#op input:hover{border-color:var(--ci)}
+#op button[type=submit]{border:0;font:700 15px Poppins;cursor:pointer}
+#op button:disabled{opacity:.6;cursor:default}
+#op-msg{min-height:1.5em;font-size:14px;color:var(--suave)}#op-msg.err{color:var(--ch);font-weight:600}
+#op-gracias{background:var(--ok-bg);color:var(--ok);border-radius:var(--rad);padding:20px}
+/* recorrido */
+#tour[hidden]{display:none}
+.t-veil{position:fixed;inset:0;z-index:90}
+.t-hole{position:fixed;z-index:91;border-radius:14px;box-shadow:0 0 0 100vmax rgba(15,20,51,.66);outline:2px solid var(--ci);pointer-events:none;transition:top .3s var(--ease),left .3s var(--ease),width .3s var(--ease),height .3s var(--ease)}
+.t-card{position:fixed;z-index:92;width:min(360px,calc(100vw - 24px));background:var(--hoja);border-radius:var(--rad);padding:18px;box-shadow:0 18px 40px -12px rgba(15,20,51,.55);display:grid;gap:8px}
+.t-n{font:500 12px "Martian Mono";color:var(--suave)}
+.t-card h2{font:600 20px/1.2 Poppins;letter-spacing:-.02em;color:var(--in)}
+.t-btns{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}
+.t-btns .t-sec{margin-right:auto}
+.t-sec{min-height:44px;padding:0 14px;font:500 14px Poppins;color:var(--in);background:none;border:1.5px solid var(--bl-line);border-radius:999px;cursor:pointer}
+.t-btns .btn{border:0;font:700 14px Poppins;cursor:pointer;border-radius:999px}
+.t-btns [hidden]{display:none}
+@media (max-width:860px){.t-card{left:12px;right:12px;bottom:12px;top:auto;width:auto}.opinion{padding-inline:16px}}
+@media (prefers-reduced-motion:reduce){.t-hole{transition:none}}
