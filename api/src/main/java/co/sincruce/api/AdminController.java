@@ -28,6 +28,9 @@ class AdminController {
     @GetMapping("/opiniones")
     PagedModel<Item> listar(@PageableDefault(size = 50, sort = "creado", direction = Sort.Direction.DESC) Pageable p) { return new PagedModel<>(servicio.listar(p).map(Item::de)); }
 
+    @DeleteMapping("/opiniones/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
+    void borrar(@PathVariable long id) { servicio.borrar(id); }
+
     @GetMapping(value = "/opiniones.csv", produces = "text/csv")
     ResponseEntity<byte[]> csv() {
         var cab = "id,creado,programa,semestre,opcion,combinaciones,logro,confuso,falto,usarias,coincide,contacto\n";

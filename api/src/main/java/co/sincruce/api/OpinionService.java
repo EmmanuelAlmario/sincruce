@@ -37,6 +37,13 @@ class OpinionService {
         return pag.map(o -> new Fila(o, cs.get(o.getId())));
     }
 
+    @Transactional
+    void borrar(long id) {
+        if (!opiniones.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        opiniones.deleteById(id); // el contacto se va con ella (ON DELETE CASCADE)
+        org.slf4j.LoggerFactory.getLogger(OpinionService.class).info("Admin: opinión {} borrada", id);
+    }
+
     @Transactional(readOnly = true)
     List<Fila> todas() {
         Map<Long, String> cs = contactos.findAll().stream().collect(Collectors.toMap(Contacto::getOpinionId, Contacto::getValor));

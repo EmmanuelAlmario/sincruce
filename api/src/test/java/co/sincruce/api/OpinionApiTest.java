@@ -5,7 +5,6 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-import java.util.Base64;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -25,7 +24,10 @@ class OpinionApiTest {
     @Container @ServiceConnection static PostgreSQLContainer pg = new PostgreSQLContainer("postgres:17");
     @Autowired MockMvc mvc;
     @Autowired OpinionRepository opiniones;
-    static final String BASIC = "Basic " + Base64.getEncoder().encodeToString("admin:clave-de-prueba".getBytes());
+    String token() throws Exception {
+        var r = mvc.perform(post("/api/admin/login").contentType(MediaType.APPLICATION_JSON).content("{\"clave\":\"clave-de-prueba\"}")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        return "Bearer " + r.replaceAll(".*\"token\":\"([^\"]+)\".*", "$1");
+    }
 
     String json(String s) { return s; }
 
@@ -47,13 +49,13 @@ class OpinionApiTest {
 
     @Test void elPanelExigeClave() throws Exception {
         mvc.perform(get("/api/admin/opiniones")).andExpect(status().isUnauthorized());
-        mvc.perform(get("/api/admin/opiniones").header("Authorization", "Basic " + Base64.getEncoder().encodeToString("admin:otra".getBytes()))).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/admin/opiniones").header("Authorization", "Bearer inventado.firma")).andExpect(status().isUnauthorized());
     }
 
     @Test void elPanelListaYExportaConElContacto() throws Exception {
         mvc.perform(post("/api/opiniones").contentType(MediaType.APPLICATION_JSON).content("{\"falto\":\"=HYPERLINK(\\\"x\\\")\",\"contacto\":\"3000000000\"}")).andExpect(status().isCreated());
-        mvc.perform(get("/api/admin/opiniones").header("Authorization", BASIC)).andExpect(status().isOk()).andExpect(jsonPath("$.content[0].id").isNumber());
-        var csv = mvc.perform(get("/api/admin/opiniones.csv").header("Authorization", BASIC)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+        mvc.perform(get("/api/admin/opiniones").header("Authorization", token())).andExpect(status().isOk()).andExpect(jsonPath("$.content[0].id").isNumber());
+        var csv = mvc.perform(get("/api/admin/opiniones.csv").header("Authorization", token())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(csv).contains("\"'=HYPERLINK(\"\"x\"\")\"").contains("3000000000"); // sin inyección de fórmulas
     }
 
