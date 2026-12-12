@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CircleHelp } from 'lucide-react';
 import { D, materiasBase, planes, porMat, sede, semestresDe } from './datos.ts';
 import { Logo } from './Marca.tsx';
@@ -8,6 +8,7 @@ import { Contador } from './Contador.tsx';
 import { Opinion } from './Opinion.tsx';
 import { Tour, tourVisto } from './Tour.tsx';
 import { useResolver } from './useResolver.ts';
+import { track } from './track.ts';
 import { bonito } from './datos.ts';
 import type { Clase, Opciones } from './solver.ts';
 
@@ -38,6 +39,9 @@ export default function App() {
   const params = useMemo<Opciones>(() => ({ k: 30, tope: 400_000, maxDias: prefs.maxDias, maxHueco: prefs.maxHueco, ...PESOS[prefs.prio] }), [prefs.prio, prefs.maxDias, prefs.maxHueco]);
   const { r, calculando } = useResolver(opciones, params);
   useEffect(() => setPag(0), [r]);
+  useEffect(() => track('visita'), []);
+  const contados = useRef(new Set<string>()); // un evento «horarios» por programa y semestre en cada visita
+  useEffect(() => { const k = `${plan}|${sem}`; if (r && r.total > 0 && !contados.current.has(k)) { contados.current.add(k); track('horarios', { programa: plan, semestre: sem, combinaciones: r.total }); } }, [r, plan, sem]);
   const [auto, setAuto] = useState(false); // el recorrido automático espera a que haya resultados: apunta a ellos
   useEffect(() => { if (r && !auto) { setAuto(true); if (!tourVisto()) setTour(true); } }, [r, auto]);
 
@@ -67,7 +71,7 @@ export default function App() {
       </section>
     </main>
     <Opinion contexto={{ programa: plan, semestre: sem, opcion: r?.horarios.length ? pag + 1 : null, combinaciones: r?.total ?? 0 }} />
-    <footer className="foot">Hecho con los horarios publicados en la página del Tecnológico Comfenalco. Sin nombres de docentes. Las combinaciones se calculan en tu navegador; solo se envía lo que escribas en «Tu opinión».</footer>
+    <footer className="foot">Hecho con los horarios publicados en la página del Tecnológico Comfenalco. Sin nombres de docentes. Las combinaciones se calculan en tu navegador; solo se envía lo que escribas en «Tu opinión». Se cuentan las visitas de forma anónima: sin cookies y sin guardar tu IP.</footer>
     {tour && <Tour onCerrar={() => setTour(false)} />}
   </>);
 }

@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Check, ChevronLeft, ChevronRight, Copy } from 'lucide-react';
 import { D, DIAS, bonito, hhmm } from './datos.ts';
 import type { Horario as H } from './solver.ts';
+import { track } from './track.ts';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -54,7 +55,7 @@ function Copiar({ h }: { h: H }) {
   const [ok, setOk] = useState(false);
   const texto = [...h.clases].sort((x, y) => D.materias[x.mat].localeCompare(D.materias[y.mat], 'es')).map((c) => `${bonito(D.materias[c.mat])}: clase ${c.codigo}`).join('\n');
   return (
-    <button type="button" className="copiar" onClick={async () => { try { await navigator.clipboard.writeText(texto); setOk(true); setTimeout(() => setOk(false), 1800); } catch { /* sin permiso del portapapeles: no hacemos nada */ } }}>
+    <button type="button" className="copiar" onClick={async () => { try { await navigator.clipboard.writeText(texto); track('copiar'); setOk(true); setTimeout(() => setOk(false), 1800); } catch { /* sin permiso del portapapeles: no hacemos nada */ } }}>
       {ok ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{ok ? 'Códigos copiados' : 'Copiar códigos de clase'}
     </button>
   );

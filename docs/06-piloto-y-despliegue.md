@@ -10,12 +10,15 @@ Java 21, Spring Boot 4.2 y PostgreSQL. Guarda las opiniones; la pantalla sigue s
 | Ruta | Para qué |
 |---|---|
 | `POST /api/opiniones` | Recibe una opinión. Valida largo (1000 por respuesta) y exige al menos una respuesta. Tope de 5 envíos por IP por hora. |
-| `GET /api/admin/opiniones` | Lista paginada. Solo con clave (HTTP Basic, usuario `admin`). |
+| `POST /api/eventos` | Cuenta una visita o un uso, sin cookies ni IP (ver `docs/07`). |
+| `POST /api/admin/login` | Clave (y código 2FA) a cambio de una sesión de 60 minutos. |
+| `GET /api/admin/opiniones` | Lista paginada. Solo con sesión. |
+| `DELETE /api/admin/opiniones/{id}` | Borra una opinión y su contacto. Solo con sesión. |
 | `GET /api/admin/opiniones.csv` | Exporta todo; neutraliza celdas que empiecen por `=`, `+`, `-` o `@` para que Excel no las ejecute como fórmula. |
 | `GET /api/salud` | Para que la plataforma sepa que está viva. |
 
 - **Base de datos:** el esquema vive en `api/src/main/resources/db/migration` (Flyway). El contacto (dato personal) va en su propia tabla, `opinion_contacto`, para poder borrarlo sin tocar la opinión.
-- **Variables:** `SPRING_DATASOURCE_URL` (`jdbc:postgresql://host/base?sslmode=require`), `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `SINCRUCE_ADMIN_PASSWORD` (sin ella el panel responde 503), `SINCRUCE_CORS_ORIGIN` (la dirección de la pantalla; admite varias separadas por coma) y `SINCRUCE_RATE_LIMIT`.
+- **Variables:** `SPRING_DATASOURCE_URL` (`jdbc:postgresql://host/base?sslmode=require`), `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`, `SINCRUCE_ADMIN_PASSWORD` (mínimo 12 caracteres; sin ella el panel responde 503; el resto de variables del panel está en `docs/07`), `SINCRUCE_CORS_ORIGIN` (la dirección de la pantalla; admite varias separadas por coma) y `SINCRUCE_RATE_LIMIT`.
 - **Local:** `SINCRUCE_ADMIN_PASSWORD=algo docker compose up --build` levanta base, API y pantalla en `http://localhost:4800`. Pruebas: `make test-api` (usan un PostgreSQL real en contenedor).
 - **Medido en local:** arranca en unos 5 s y usa unos 250 MiB con un tope de 512 MB. No medido: el arranque en frío en Render, que además se duerme tras 15 minutos sin tráfico.
 - **Límite conocido:** el tope por IP vive en la memoria de una instancia; con varias instancias hay que pasarlo a la base.
@@ -24,7 +27,7 @@ Java 21, Spring Boot 4.2 y PostgreSQL. Guarda las opiniones; la pantalla sigue s
 1. **Neon:** crear un proyecto, copiar la cadena de conexión y separar usuario, clave y host para las variables de arriba.
 2. **Render:** nuevo Web Service desde el repositorio, carpeta `api`, entorno Docker; poner las variables. Revisar que `/api/salud` responda.
 3. **Vercel:** importar el repositorio (en Settings > General pon **Root Directory** = `web`; el `web/vercel.json` ya trae los comandos de construcción). En Settings > Environment Variables poner `VITE_API_URL` con la dirección de Render (sin `/` al final) y volver a desplegar; en Render poner `SINCRUCE_CORS_ORIGIN` con la dirección de Vercel.
-4. Entrar a `https://<api>/api/admin/opiniones` con usuario `admin` para leer las respuestas.
+4. Entrar a `https://<tu-sitio>/admin` para leer las respuestas.
 
 ## Piloto
 - Empieza con 3 a 5 estudiantes de Software (único programa comprobado contra su PDF).

@@ -20,7 +20,8 @@ Para levantar todo con base de datos: `SINCRUCE_ADMIN_PASSWORD=algo docker compo
 | `db/` | `schema.sql`, `load.py` (normaliza y carga SQLite), `export.py` |
 | `solver/` | Pruebas del solucionador (el código vive en `web/src/solver.ts`) |
 | `web/` | Interfaz en React + TypeScript (Vite): horarios, recorrido y formulario de opinión. El solucionador está en `web/src/solver.ts` |
-| `api/` | API de opiniones: Java 21, Spring Boot y PostgreSQL (ver `docs/06`) |
+| `api/` | API de opiniones y métricas: Java 21, Spring Boot y PostgreSQL (ver `docs/06` y `docs/07`) |
+| `grafana/` | Tablero de Grafana para las métricas de uso |
 | `PRODUCT.md` | Contexto de producto con los supuestos marcados |
 
 Los PDF originales **no** están aquí (traen nombres de docentes). `web/src/datos.json` no tiene docentes.

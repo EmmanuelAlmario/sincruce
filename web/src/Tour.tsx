@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
+import { track } from './track.ts';
 
 // Recorrido guiado: oscurece la pantalla, resalta una parte y explica para qué sirve. Se abre solo la primera visita.
 const PASOS: [string, string, string][] = [
@@ -22,7 +23,7 @@ export function Tour({ onCerrar }: { onCerrar: () => void }) {
   const [r, setR] = useState<DOMRect | null>(null);
   const card = useRef<HTMLDivElement>(null), sig = useRef<HTMLButtonElement>(null);
   const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
-  const cerrar = useCallback(() => { try { localStorage.setItem(CLAVE, '1'); } catch { /* sin almacenamiento: se mostrará de nuevo */ } onCerrar(); }, [onCerrar]);
+  const cerrar = useCallback((completo = false) => { track(completo ? 'recorrido_fin' : 'recorrido_salto'); try { localStorage.setItem(CLAVE, '1'); } catch { /* sin almacenamiento: se mostrará de nuevo */ } onCerrar(); }, [onCerrar]);
 
   const medir = useCallback(() => {
     const e = el(pasos[i][0]); if (!e) return;
@@ -43,7 +44,7 @@ export function Tour({ onCerrar }: { onCerrar: () => void }) {
   }, [medir]);
   useEffect(() => {
     const k = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') return cerrar();
+      if (e.key === 'Escape') return cerrar(false);
       if (e.key !== 'Tab') return; // la tarjeta atrapa el foco mientras está abierta
       const bs = [...card.current!.querySelectorAll<HTMLButtonElement>('button:not([hidden])')];
       const f = document.activeElement, ult = bs.at(-1)!, pri = bs[0];
@@ -63,9 +64,9 @@ export function Tour({ onCerrar }: { onCerrar: () => void }) {
         style={pos ?? undefined} key={i} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}>
         <p className="t-n">Paso {i + 1} de {pasos.length}</p><h2 id="t-tit">{tit}</h2><p id="t-txt">{txt}</p>
         <div className="t-btns">
-          <button type="button" className="t-sec" onClick={cerrar}>Saltar</button>
+          <button type="button" className="t-sec" onClick={() => cerrar(false)}>Saltar</button>
           <button type="button" className="t-sec" hidden={i === 0} onClick={() => setI(i - 1)}>Anterior</button>
-          <button type="button" className="btn" ref={sig} onClick={() => (ultimo ? cerrar() : setI(i + 1))}>{ultimo ? 'Listo' : 'Siguiente'}</button>
+          <button type="button" className="btn" ref={sig} onClick={() => (ultimo ? cerrar(true) : setI(i + 1))}>{ultimo ? 'Listo' : 'Siguiente'}</button>
         </div>
       </motion.div>
     </div>

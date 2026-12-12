@@ -1,9 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 
-// VITE_API_URL: dirección de la API (api/). En desarrollo apunta al puerto 8080; en producción se pone al construir.
 // Sin API, o si falla, el estudiante puede enviar lo mismo por correo.
-const API_URL: string = import.meta.env.VITE_API_URL ?? (import.meta.env.DEV ? 'http://localhost:8080' : '');
+import { API_URL } from './api.ts';
 const CORREO = 'emanuelalmarionovoa@gmail.com';
 const PREGUNTAS = [
   ['logro', '¿Qué querías lograr y lo lograste?'], ['confuso', '¿Qué no entendiste o te confundió?'],

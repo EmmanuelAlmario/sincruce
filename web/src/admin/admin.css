@@ -1,0 +1,28 @@
+.ad-login{max-width:420px;margin:12vh auto 0;padding:0 20px;display:grid;gap:20px}
+.ad-login h1,.ad h1{font-size:clamp(28px,5vw,40px)}
+.ad-login form{display:grid;gap:16px;background:var(--hoja);border:1px solid var(--linea);border-radius:var(--rad);padding:20px;box-shadow:0 12px 28px -18px rgba(15,20,51,.4)}
+.ad-login input{font:500 16px Poppins;color:var(--tinta);background:var(--papel);border:1.5px solid var(--linea);border-radius:10px;padding:10px 12px;min-height:44px;width:100%}
+.ad-login input:hover{border-color:var(--ci)}
+.ad-login small{font-weight:400;color:var(--suave)}
+.ad-login .btn{border:0;font:700 15px Poppins;cursor:pointer;justify-self:stretch}
+.ad-login .btn:disabled{opacity:.6;cursor:default}
+.ad-err{min-height:1.5em;color:var(--ch);font-weight:600;font-size:14px}
+.ad{max-width:900px;margin:0 auto;padding:28px 20px 60px}
+.ad header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.ad-acciones{display:flex;flex-wrap:wrap;gap:8px}
+.ad-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;font:600 14px Poppins;color:var(--in);background:var(--bl);border:1.5px solid var(--bl-line);border-radius:999px;cursor:pointer;text-decoration:none;transition:background .2s,border-color .2s}
+.ad-btn:hover:not(:disabled){border-color:var(--ci);background:#F0FBFE}
+.ad-btn:disabled{opacity:.4;cursor:default}
+.ad-btn svg{width:18px;height:18px}
+.ad-peligro{background:var(--ch);color:#fff;border-color:var(--ch)}
+.ad-peligro:hover:not(:disabled){background:#9C0A0B;border-color:#9C0A0B}
+.ad-sub{margin:14px 0 18px;color:var(--suave);font-size:14px}
+.ad-lista{list-style:none;padding:0;display:grid;gap:14px}
+.ad-lista li{background:var(--hoja);border:1px solid var(--linea);border-radius:var(--rad);padding:16px;display:grid;gap:10px;box-shadow:0 12px 28px -18px rgba(15,20,51,.4)}
+.ad-meta{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.ad-meta span{font:500 12px "Martian Mono";color:var(--suave)}
+.ad-lista p{overflow-wrap:anywhere;white-space:pre-wrap}
+.ad-lista small{display:block;font-size:12px;font-weight:600;color:var(--suave)}
+.ad-contacto{background:var(--ok-bg);border-radius:10px;padding:8px 12px}
+.ad-borrar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
+.ad-pag{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:20px}
