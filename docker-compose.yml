@@ -14,7 +14,9 @@ services:
       SINCRUCE_CORS_ORIGIN: http://localhost:4800
     ports: ["8080:8080"]
   web:
-    image: nginx:alpine
-    volumes: ["./web:/usr/share/nginx/html:ro"]
-    ports: ["4800:80"]
+    image: node:22-alpine
+    working_dir: /app
+    volumes: ["./web:/app"]
+    command: sh -c "npm ci && npm run dev -- --host --port 4800"
+    ports: ["4800:4800"]
 volumes: { dbdata: {} }

@@ -1,1 +1,5 @@
-{ "outputDirectory": "web", "cleanUrls": true }
+{
+  "installCommand": "cd web && npm ci",
+  "buildCommand": "cd web && npm run build",
+  "outputDirectory": "web/dist"
+}

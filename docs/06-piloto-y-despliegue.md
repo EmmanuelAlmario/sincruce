@@ -1,8 +1,8 @@
 # 6. Piloto, comentarios y despliegue
 
 ## Recorrido y opiniones
-- **Recorrido** (`web/tour.js`): 8 pasos que resaltan una parte de la pantalla y explican para qué sirve. Se abre solo la primera visita (queda guardado en el navegador) y se reabre con «¿Cómo se usa?».
-- **Opinión** (`web/opinion.js`): sección «Tu opinión» debajo del horario, con 5 preguntas abiertas y un contacto opcional. Cada envío lleva el programa, el semestre, la opción y cuántas combinaciones veía. Se envía a la API y, si falla, el estudiante puede mandarla por correo.
+- **Recorrido** (`web/src/Tour.tsx`): 8 pasos que resaltan una parte de la pantalla y explican para qué sirve. Se abre solo la primera visita (queda guardado en el navegador) y se reabre con «¿Cómo se usa?».
+- **Opinión** (`web/src/Opinion.tsx`): sección «Tu opinión» debajo del horario, con 5 preguntas abiertas y un contacto opcional. Cada envío lleva el programa, el semestre, la opción y cuántas combinaciones veía. Se envía a la API y, si falla, el estudiante puede mandarla por correo.
 
 ## API de opiniones (`api/`)
 Java 21, Spring Boot 4.2 y PostgreSQL. Guarda las opiniones; la pantalla sigue siendo estática.
@@ -23,7 +23,7 @@ Java 21, Spring Boot 4.2 y PostgreSQL. Guarda las opiniones; la pantalla sigue s
 ## Despliegue sugerido
 1. **Neon:** crear un proyecto, copiar la cadena de conexión y separar usuario, clave y host para las variables de arriba.
 2. **Render:** nuevo Web Service desde el repositorio, carpeta `api`, entorno Docker; poner las variables. Revisar que `/api/salud` responda.
-3. **Vercel:** publicar `web/`; en `web/opinion.js` poner en `API_URL` la dirección de Render y en `SINCRUCE_CORS_ORIGIN` la de Vercel.
+3. **Vercel:** importar el repositorio (el `vercel.json` ya trae los comandos de construcción). En Settings > Environment Variables poner `VITE_API_URL` con la dirección de Render (sin `/` al final) y volver a desplegar; en Render poner `SINCRUCE_CORS_ORIGIN` con la dirección de Vercel.
 4. Entrar a `https://<api>/api/admin/opiniones` con usuario `admin` para leer las respuestas.
 
 ## Piloto
@@ -39,4 +39,4 @@ El sitio es la carpeta `web/` y no necesita compilar. `vercel.json` ya apunta a 
 2. Desde esta carpeta: `npx vercel` (vista previa) y, si todo se ve bien, `npx vercel --prod`.
 3. Al terminar, pon el enlace de producción en tu mensaje a los estudiantes.
 
-Antes de publicar, decide el destino de las opiniones (ver arriba) y revisa que `CORREO` en `web/opinion.js` sea el que quieres.
+Antes de publicar, decide el destino de las opiniones (ver arriba) y revisa que `CORREO` en `web/src/Opinion.tsx` sea el que quieres.

@@ -1,4 +1,4 @@
-"""db/sincruce.db -> web/datos.json: lo que necesita el navegador (sin docentes, sin PDF)."""
+"""db/sincruce.db -> web/src/datos.json: lo que necesita el navegador (sin docentes, sin PDF)."""
 import sqlite3, json, os
 here = os.path.dirname(__file__); db = sqlite3.connect(os.path.join(here, 'sincruce.db'))
 cl = {}
@@ -14,5 +14,5 @@ for p in planes.values(): p['sem'] = {k: sorted(v) for k, v in p['sem'].items()}
 mats = dict(db.execute('SELECT id, etiqueta FROM materia'))
 usadas = {c['m'] for c in cl.values()}
 out = dict(periodo='2026-2', materias={k: v for k, v in mats.items() if k in usadas}, clases=cl, planes=planes)
-json.dump(out, open(os.path.join(here, '..', 'web', 'datos.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
-print(len(cl), 'clases', len(planes), 'planes', os.path.getsize(os.path.join(here, '..', 'web', 'datos.json')) // 1024, 'KB')
+json.dump(out, open(os.path.join(here, '..', 'web', 'src', 'datos.json'), 'w'), ensure_ascii=False, separators=(',', ':'))
+print(len(cl), 'clases', len(planes), 'planes', os.path.getsize(os.path.join(here, '..', 'web', 'src', 'datos.json')) // 1024, 'KB')

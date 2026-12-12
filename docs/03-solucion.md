@@ -2,9 +2,9 @@
 
 ## Arquitectura
 ```
-PDF ──parse.py──▶ bloques.json ──load.py──▶ sincruce.db (SQLite) ──export.py──▶ web/datos.json
+PDF ──parse.py──▶ bloques.json ──load.py──▶ sincruce.db (SQLite) ──export.py──▶ web/src/datos.json
                                                                                      │
-                                                              navegador: app.js + solver.mjs
+                                                              navegador: React + solver.ts (en un Worker)
 ```
 Todo el cálculo ocurre en el navegador sobre un JSON de 112 KB. No hay servidor.
 

@@ -1,6 +1,6 @@
 // Caso real: todas las materias del semestre de un plan, con todas las clases que las ofrecen.
-import { readFileSync } from 'node:fs'; import { resolver } from '../web/solver.mjs';
-const D = JSON.parse(readFileSync(new URL('../web/datos.json', import.meta.url)));
+import { readFileSync } from 'node:fs'; import { resolver } from '../web/src/solver.ts';
+const D = JSON.parse(readFileSync(new URL('../web/src/datos.json', import.meta.url)));
 const [plan, sem] = process.argv.slice(2);
 const ids = D.planes[plan].sem[sem]; const porMat = new Map();
 for (const cid of ids) { const c = D.clases[cid]; if (!porMat.has(c.m)) porMat.set(c.m, []); }

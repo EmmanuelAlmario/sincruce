@@ -6,83 +6,11 @@
 <title>sincruce · horarios sin cruce</title>
 <meta name="robots" content="noindex">
 <meta name="description" content="Elige tus materias y mira los horarios posibles sin cruce. Datos de los PDF 2026-2 del Tecnológico Comfenalco.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 40 40' aria-hidden='true'%3E%3Crect x='2' y='2' width='17' height='17' rx='5' fill='%232F257F'/%3E%3Crect x='21' y='2' width='17' height='17' rx='5' fill='%232F257F'/%3E%3Crect x='2' y='21' width='17' height='17' rx='5' fill='%232F257F'/%3E%3Crect x='21' y='21' width='17' height='17' rx='5' fill='%2300B3DE'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#2F257F">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
 </head>
 <body>
-<header class="top">
-  <h1><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="17" height="17" rx="5" fill="#2F257F"/><rect x="21" y="2" width="17" height="17" rx="5" fill="#2F257F"/><rect x="2" y="21" width="17" height="17" rx="5" fill="#2F257F"/><rect x="21" y="21" width="17" height="17" rx="5" fill="#00B3DE"/></svg>sincruce<span class="ok">sin choques</span></h1>
-  <p class="lead">Elige tus materias y mira los horarios posibles sin cruce. Datos de los PDF <span id="periodo">2026-2</span> del Tecnológico Comfenalco, un periodo ya terminado: sirve para ensayar. No es oficial; confirma en Campus.</p>
-  <button type="button" class="link" id="verTour">¿Cómo se usa? Ver el recorrido (1 minuto)</button>
-</header>
-
-<main class="app">
-  <form class="panel" id="f" autocomplete="off" aria-label="Tus materias y preferencias">
-    <div class="row">
-      <label>Programa<select id="plan"></select></label>
-      <label>Semestre<select id="sem"></select></label>
-    </div>
-
-    <fieldset>
-      <legend>Materias</legend>
-      <p class="hint" id="matHint"></p>
-      <ul class="mats" id="mats"></ul>
-      <label class="extra">Añadir otra materia (de otro semestre, electiva o repetida)
-        <input id="extra" list="todas" placeholder="Escribe para buscar" autocomplete="off"><datalist id="todas"></datalist>
-      </label>
-    </fieldset>
-
-    <fieldset id="prefs">
-      <legend>Preferencias</legend>
-      <div class="seg" role="radiogroup" aria-label="Qué priorizar">
-        <label><input type="radio" name="prio" value="eq" checked><span>Equilibrado</span></label>
-        <label><input type="radio" name="prio" value="hu"><span>Menos huecos</span></label>
-        <label><input type="radio" name="prio" value="di"><span>Menos días</span></label>
-        <label><input type="radio" name="prio" value="ta"><span>Más tarde</span></label>
-      </div>
-      <p class="sub" id="noPuedo">No puedo ir el:</p>
-      <div class="days" role="group" aria-labelledby="noPuedo" id="dias"></div>
-      <div class="two">
-        <label>No antes de<select id="desde"><option value="0">cualquier hora</option><option value="450">7:30</option><option value="480">8:00</option><option value="510">8:30</option><option value="540">9:00</option><option value="600">10:00</option></select></label>
-        <label>No después de<select id="hasta"><option value="0">cualquier hora</option><option value="720">12:00</option><option value="840">14:00</option><option value="960">16:00</option><option value="1080">18:00</option><option value="1200">20:00</option></select></label>
-      </div>
-      <div class="two">
-        <label>Máximo de días<select id="maxDias"><option value="0">sin límite</option><option value="3">3 días</option><option value="4">4 días</option><option value="5">5 días</option></select></label>
-        <label>Hueco máximo<select id="maxHueco"><option value="0">sin límite</option><option value="45">45 min</option><option value="90">1 h 30</option><option value="180">3 h</option></select></label>
-      </div>
-      <p class="sub" id="sedeT" hidden>Evitar salones que empiecen por:</p>
-      <div class="days sedes" role="group" aria-labelledby="sedeT" id="sedes" hidden></div>
-    </fieldset>
-  </form>
-
-  <section class="out" aria-live="polite" aria-label="Resultados">
-    <p class="count" id="count"></p>
-    <div id="res"></div>
-  </section>
-</main>
-
-<section class="opinion" id="opinion" aria-labelledby="opT">
-  <h2 id="opT">Tu opinión</h2>
-  <p class="op-intro">Esto es un piloto y lo estoy mejorando con lo que me cuentes. Responde lo que quieras, con tus palabras; no hace falta contestar todo. No escribas datos sensibles. Junto con tu texto se envía tu programa, tu semestre y cuántas combinaciones veías.</p>
-  <form id="op" novalidate>
-    <div id="op-campos"></div>
-    <label>Si quieres que te responda, deja un correo o un número (opcional)<input name="contacto" type="text" maxlength="120" autocomplete="off"></label>
-    <input class="sr" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <button class="btn" type="submit">Enviar opinión</button>
-    <p id="op-msg" role="status"></p>
-  </form>
-  <p id="op-gracias" tabindex="-1" hidden><b>Gracias.</b> Tu opinión llegó y la voy a leer. Si quieres sumar algo más, recarga la página.</p>
-</section>
-
-<footer class="foot">Hecho con los horarios publicados en la página del Tecnológico Comfenalco. Sin nombres de docentes. Las combinaciones se calculan en tu navegador; solo se envía lo que escribas en «Tu opinión».</footer>
-
-<div id="tour" hidden>
-  <div class="t-veil"></div><div id="t-hole" class="t-hole"></div>
-  <div id="t-card" class="t-card" role="dialog" aria-modal="true" aria-labelledby="t-tit" aria-describedby="t-txt">
-    <p id="t-n" class="t-n"></p><h2 id="t-tit"></h2><p id="t-txt"></p>
-    <div class="t-btns"><button type="button" id="t-saltar" class="t-sec">Saltar</button><button type="button" id="t-ant" class="t-sec">Anterior</button><button type="button" id="t-sig" class="btn">Siguiente</button></div>
-  </div>
-</div>
-<script type="module" src="app.js"></script>
+<div id="root"></div>
+<script type="module" src="/src/main.tsx"></script>
 </body>
 </html>

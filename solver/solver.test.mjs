@@ -1,6 +1,6 @@
 // node solver/solver.test.mjs — falla si el solucionador deja de ser correcto.
 import assert from 'node:assert/strict';
-import { mascara, resolver, costo } from '../web/solver.mjs';
+import { mascara, resolver, costo } from '../web/src/solver.ts';
 const c = (id, ...b) => ({ id, bloques: b });
 // pegados no cruzan; solapados sí
 assert.equal(mascara([[0, 420, 510]]) & mascara([[0, 510, 600]]), 0n);
