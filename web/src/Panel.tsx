@@ -11,10 +11,10 @@ const toggle = <T,>(s: Set<T>, v: T) => { const n = new Set(s); n.has(v) ? n.del
 type Props = {
   plan: string; sem: string; marcadas: Set<string>; extras: Set<string>; sedes: string[]; prefs: Prefs;
   onPlan: (p: string) => void; onSem: (s: string) => void; onMarcadas: (s: Set<string>) => void; onExtra: (m: string) => void; onPrefs: (p: Prefs) => void;
-  movil?: boolean; abierta?: boolean; rapida?: boolean; verTxt?: string; onCerrar?: () => void; // en móvil el panel es una hoja desde abajo
+  movil?: boolean; lado?: boolean; abierta?: boolean; rapida?: boolean; verTxt?: string; onCerrar?: () => void; // en móvil el panel es una hoja desde abajo
 };
 
-export function Panel({ plan, sem, marcadas, extras, sedes, prefs, onPlan, onSem, onMarcadas, onExtra, onPrefs, movil, abierta, rapida, verTxt, onCerrar }: Props) {
+export function Panel({ plan, sem, marcadas, extras, sedes, prefs, onPlan, onSem, onMarcadas, onExtra, onPrefs, movil, lado, abierta, rapida, verTxt, onCerrar }: Props) {
   const id = useId();
   const [buscar, setBuscar] = useState('');
   const mats = useMemo(() => [...new Set([...materiasBase(plan, sem), ...extras])].sort(porNombre), [plan, sem, extras]);
@@ -31,7 +31,7 @@ export function Panel({ plan, sem, marcadas, extras, sedes, prefs, onPlan, onSem
   );
   return (<>
     {movil && <div className={`hoja-fondo${abierta ? ' on' : ''}`} onClick={onCerrar} aria-hidden="true" />}
-    <form className={`panel${movil ? ' hoja' : ''}${movil && abierta ? ' abierta' : ''}${rapida ? ' rapida' : ''}`} autoComplete="off" aria-label="Tus materias y preferencias" onSubmit={(e) => e.preventDefault()}
+    <form className={`panel${movil ? ' hoja' : ''}${movil && abierta ? ' abierta' : ''}${lado ? ' lado' : ''}${rapida ? ' rapida' : ''}`} autoComplete="off" aria-label="Tus materias y preferencias" onSubmit={(e) => e.preventDefault()}
       {...(movil ? { role: 'dialog', 'aria-modal': true, inert: !abierta } : {})}>
       {movil && <div className="hoja-cab"><i aria-hidden="true" /><h2>Tus materias y preferencias</h2><button type="button" aria-label="Cerrar" onClick={onCerrar} ref={(b) => { if (hojaViva) b?.focus({ preventScroll: true }); }}><X aria-hidden="true" /></button></div>}
       <div className="row" data-tour="programa">

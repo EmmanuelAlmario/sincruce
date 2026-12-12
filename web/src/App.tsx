@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronDown, CircleHelp, SlidersHorizontal } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, CircleHelp, SlidersHorizontal } from 'lucide-react';
 import { D, materiasBase, planes, porMat, sede, semestresDe } from './datos.ts';
 import { Logo } from './Marca.tsx';
 import { Panel, PREFS0, type Prefs } from './Panel.tsx';
-import { Horarios } from './Horario.tsx';
+import { Copiar, Horarios } from './Horario.tsx';
 import { Contador } from './Contador.tsx';
 import { Opinion } from './Opinion.tsx';
 import { Tour, tourVisto } from './Tour.tsx';
 import { useResolver } from './useResolver.ts';
-import { useMovil } from './useMovil.ts';
+import { useMovil, useTel } from './useMovil.ts';
+import { Girar } from './Girar.tsx';
 import { track } from './track.ts';
 import { bonito } from './datos.ts';
 import type { Clase, Opciones } from './solver.ts';
@@ -25,8 +26,12 @@ export default function App() {
   const [pag, setPag] = useState(0);
   const [tour, setTour] = useState(false);
   const [hoja, setHoja] = useState(false);
-  const movil = useMovil();
-  useEffect(() => { if (!movil) setHoja(false); }, [movil]);
+  const ancho = useMovil(), tel = useTel();
+  const [forzar, setForzar] = useState(false); // rotación bloqueada: se sigue en vertical con el diseño angosto
+  const modo = tel === 'v' && forzar ? null : tel;
+  const pa = modo === 'h'; // teléfono de lado: diseño propio
+  const movil = ancho && !pa; // diseño angosto con hoja de filtros desde abajo
+  useEffect(() => { if (!movil && !pa) setHoja(false); }, [movil, pa]);
 
   useEffect(() => { try { localStorage.setItem('sincruce-plan', plan); localStorage.setItem('sincruce-sem', sem); } catch { /* sin almacenamiento */ } }, [plan, sem]);
   const reiniciar = (p: string, s: string) => { setPlan(p); setSem(s); setExtras(new Set()); setMarcadas(new Set(materiasBase(p, s))); };
@@ -47,40 +52,60 @@ export default function App() {
   const contados = useRef(new Set<string>()); // un evento «horarios» por programa y semestre en cada visita
   useEffect(() => { const k = `${plan}|${sem}`; if (r && r.total > 0 && !contados.current.has(k)) { contados.current.add(k); track('horarios', { programa: plan, semestre: sem, combinaciones: r.total }); } }, [r, plan, sem]);
   const [auto, setAuto] = useState(false); // el recorrido automático espera a que haya resultados: apunta a ellos
-  useEffect(() => { if (r && !auto) { setAuto(true); if (!tourVisto()) setTour(true); } }, [r, auto]);
+  useEffect(() => { if (r && !auto) { setAuto(true); if (!tourVisto() && !modo) setTour(true); } }, [r, auto]);
 
   const sin = r?.sinOpciones.map((i) => bonito(D.materias[elegidas[i]])) ?? [];
   const hayRes = !!r && !sin.length && r.total > 0;
   const nFiltros = prefs.diasNo.size + prefs.sedeNo.size + [prefs.desde, prefs.hasta, prefs.maxDias, prefs.maxHueco].filter(Boolean).length + (prefs.prio !== 'eq' ? 1 : 0) + (listadas.length > elegidas.length ? 1 : 0);
   const verTxt = hayRes ? `Ver ${r.truncado ? 'más de ' : ''}${r.total.toLocaleString('es-CO')} ${r.total === 1 ? 'horario' : 'horarios'}` : 'Listo';
   const progCorto = bonito(D.planes[plan].nombre.replace(/^TECNOLOG[IÍ]A EN /i, 'Tec. '));
+  const np = hayRes ? Math.min(pag, r.horarios.length - 1) : 0;
   let cuerpo;
   if (!opciones) cuerpo = <p className="empty">Marca al menos una materia para ver horarios.</p>;
   else if (!r) cuerpo = <p className="empty">Calculando…</p>;
   else if (sin.length) cuerpo = <p className="empty">Con esas preferencias no queda ninguna clase de {sin.map((s, i) => <span key={s}>{i > 0 && ', '}<b>{s}</b></span>)}. Afloja los días, las horas o los salones.</p>;
   else if (!r.total) cuerpo = <p className="empty">Ninguna combinación cumple: se cruzan o no respetan tus límites. Quita una materia o afloja un límite.</p>;
-  else cuerpo = <Horarios horarios={r.horarios} pag={Math.min(pag, r.horarios.length - 1)} setPag={setPag} movil={movil} />;
+  else cuerpo = <Horarios horarios={r.horarios} pag={Math.min(pag, r.horarios.length - 1)} setPag={setPag} movil={movil} paisaje={pa} />;
 
+  if (modo === 'v') return <Girar onForzar={() => setForzar(true)} />;
+  const lead = <p className="lead">Elige tus materias y mira los horarios posibles sin cruce. Datos de los PDF {D.periodo} del Tecnológico Comfenalco, un periodo ya terminado: sirve para ensayar. No es oficial; confirma en Campus.</p>;
   return (<>
     {calculando && <div className="buscando" aria-hidden="true"><i /></div>}
-    <header className="top">
-      <h1><Logo />sincruce<span className="ok">sin choques</span></h1>
-      <p className="lead">Elige tus materias y mira los horarios posibles sin cruce. Datos de los PDF {D.periodo} del Tecnológico Comfenalco, un periodo ya terminado: sirve para ensayar. No es oficial; confirma en Campus.</p>
-      <button type="button" className="link" onClick={() => setTour(true)}><CircleHelp aria-hidden="true" />¿Cómo se usa? Ver el recorrido (1 minuto)</button>
-    </header>
+    {pa ? (
+      <header className="pa-bar">
+        <Logo />
+        <button type="button" className="chip" onClick={() => setHoja(true)} aria-haspopup="dialog"><span className="prog">{progCorto} · Sem {sem}</span><span className="fil"><SlidersHorizontal aria-hidden="true" />Filtros{nFiltros > 0 && <b aria-label={`${nFiltros} activos`}>{nFiltros}</b>}</span></button>
+        {hayRes && (<>
+          <p className="pa-n"><b>{r.truncado ? 'Más de ' : ''}<Contador valor={r.total} /></b> sin cruce</p>
+          <div className="pa-nav">
+            <button type="button" disabled={!np} aria-label="Opción anterior" onClick={() => setPag(np - 1)}><ChevronLeft aria-hidden="true" /></button>
+            <span aria-live="polite">Opción {np + 1} <small>de {r.horarios.length}</small></span>
+            <button type="button" disabled={np >= r.horarios.length - 1} aria-label="Opción siguiente" onClick={() => setPag(np + 1)}><ChevronRight aria-hidden="true" /></button>
+          </div>
+          <Copiar h={r.horarios[np]} corto />
+        </>)}
+      </header>
+    ) : (
+      <header className="top">
+        <h1><Logo />sincruce<span className="ok">sin choques</span></h1>
+        {lead}
+        <button type="button" className="link" onClick={() => setTour(true)}><CircleHelp aria-hidden="true" />¿Cómo se usa? Ver el recorrido (1 minuto)</button>
+      </header>
+    )}
     {movil && <div className="chips"><button type="button" className="chip" onClick={() => setHoja(true)} aria-haspopup="dialog"><span className="prog">{progCorto} · Sem {sem}</span><span className="fil"><SlidersHorizontal aria-hidden="true" />Filtros{nFiltros > 0 && <b aria-label={`${nFiltros} activos`}>{nFiltros}</b>}<ChevronDown aria-hidden="true" /></span></button></div>}
-    <main className="app">
-      <Panel movil={movil} abierta={hoja} rapida={movil && tour} verTxt={verTxt} onCerrar={() => setHoja(false)} plan={plan} sem={sem} marcadas={marcadas} extras={extras} sedes={sedes} prefs={prefs}
+    <main className={`app${pa ? ' pa-app' : ''}`}>
+      <Panel movil={movil || pa} lado={pa} abierta={hoja} rapida={movil && tour} verTxt={verTxt} onCerrar={() => setHoja(false)} plan={plan} sem={sem} marcadas={marcadas} extras={extras} sedes={sedes} prefs={prefs}
         onPlan={(p) => reiniciar(p, semestresDe(p)[0])} onSem={(s) => reiniciar(plan, s)} onMarcadas={setMarcadas}
         onExtra={(m) => { setExtras(new Set(extras).add(m)); setMarcadas(new Set(marcadas).add(m)); }}
         onPrefs={(p) => setPrefs({ ...p, sedeNo: new Set([...p.sedeNo].filter((s) => sedes.includes(s))) })} />
       <section className="out" aria-live="polite" aria-label="Resultados">
-        <p className="count">{r && !sin.length && r.total > 0 && (<>{r.truncado ? <><b>Más de <Contador valor={r.total} /></b> combinaciones sin cruce (revisé las primeras).</> : <><b><Contador valor={r.total} /></b> {r.total === 1 ? 'combinación sin cruce' : 'combinaciones sin cruce'}.</>}{r.horarios.length > 1 && (movil ? ' La opción 1 es la mejor según lo que priorizas.' : ' La opción 1 es la mejor según lo que priorizas; las demás están abajo, ordenadas.')}</>)}{r && !sin.length && r.total === 0 && '0 combinaciones sin cruce'}</p>
+        {!pa && <p className="count">{r && !sin.length && r.total > 0 && (<>{r.truncado ? <><b>Más de <Contador valor={r.total} /></b> combinaciones sin cruce (revisé las primeras).</> : <><b><Contador valor={r.total} /></b> {r.total === 1 ? 'combinación sin cruce' : 'combinaciones sin cruce'}.</>}{r.horarios.length > 1 && (movil ? ' La opción 1 es la mejor según lo que priorizas.' : ' La opción 1 es la mejor según lo que priorizas; las demás están abajo, ordenadas.')}</>)}{r && !sin.length && r.total === 0 && '0 combinaciones sin cruce'}</p>}
         <div className={`res${calculando ? ' calc' : ''}`}>{cuerpo}</div>
       </section>
     </main>
+    {pa && <aside className="top pa-info">{lead}</aside>}
     <Opinion contexto={{ programa: plan, semestre: sem, opcion: r?.horarios.length ? pag + 1 : null, combinaciones: r?.total ?? 0 }} />
     <footer className="foot">Hecho con los horarios publicados en la página del Tecnológico Comfenalco. Sin nombres de docentes. Las combinaciones se calculan en tu navegador; solo se envía lo que escribas en «Tu opinión». Se cuentan las visitas de forma anónima: sin cookies y sin guardar tu IP.</footer>
-    {tour && <Tour onCerrar={() => { setTour(false); setHoja(false); }} onPaso={(id) => movil && setHoja(['programa', 'materias', 'extra', 'prefs'].includes(id))} />}
+    {tour && !pa && <Tour onCerrar={() => { setTour(false); setHoja(false); }} onPaso={(id) => movil && setHoja(['programa', 'materias', 'extra', 'prefs'].includes(id))} />}
   </>);
 }

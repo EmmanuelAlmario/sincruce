@@ -13,10 +13,10 @@ function Semana({ h, activa, setActiva, fit }: { h: H; activa: string | null; se
   const todos = h.clases.flatMap((c) => c.bloques);
   const a = Math.floor(Math.min(...todos.map((b) => b[1])) / 60) * 60, z = Math.ceil(Math.max(...todos.map((b) => b[2])) / 60) * 60;
   const horas: number[] = []; for (let m = a; m < z; m += 60) horas.push(m);
-  const nH = (z - a) / 60;
-  const alto = fit ? 'calc(var(--ph) - 28px)' : `calc(var(--h) * ${nH})`; // fit: llena la pantalla girada
+  const nH = (z - a) / 60; // fit: la tabla completa llena la altura de --ph; solo baja de 30 px por hora en horarios muy largos, y ahí se desplaza
+  const alto = `calc(var(--h) * ${nH})`;
   return (
-    <div className="scroll"><div className={`semana${activa ? ' hay' : ''}`} aria-hidden={fit ? undefined : 'true'} style={{ ['--n' as string]: usados.length, ...(fit ? { ['--h' as string]: `calc((var(--ph) - 28px) / ${nH})` } : {}) }}>
+    <div className="scroll"><div className={`semana${activa ? ' hay' : ''}`} aria-hidden={fit ? undefined : 'true'} style={{ ['--n' as string]: usados.length, ...(fit ? { ['--h' as string]: `max(calc((var(--ph) - 28px) / ${nH}), 30px)` } : {}) }}>
       <div className="horas"><div className="dn" /><div className="cuerpo" style={{ height: alto }}>{horas.map((m) => <i key={m} style={{ top: `${((m - a) / (z - a)) * 100}%` }}>{hhmm(m)}</i>)}</div></div>
       {usados.map((d) => (
         <div className="col" key={d}><div className="dn">{DIAS[d]}</div>
@@ -124,12 +124,12 @@ function BarraOpc({ n, pag, ir }: { n: number; pag: number; ir: (p: number) => v
   );
 }
 
-function Copiar({ h }: { h: H }) {
+export function Copiar({ h, corto }: { h: H; corto?: boolean }) {
   const [ok, setOk] = useState(false);
   const texto = [...h.clases].sort((x, y) => D.materias[x.mat].localeCompare(D.materias[y.mat], 'es')).map((c) => `${bonito(D.materias[c.mat])}: clase ${c.codigo}`).join('\n');
   return (
     <button type="button" className="copiar" onClick={async () => { try { await navigator.clipboard.writeText(texto); track('copiar'); setOk(true); setTimeout(() => setOk(false), 1800); } catch { /* sin permiso del portapapeles: no hacemos nada */ } }}>
-      {ok ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{ok ? 'Códigos copiados' : 'Copiar códigos de clase'}
+      {ok ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}{ok ? (corto ? 'Copiado' : 'Códigos copiados') : corto ? 'Copiar' : 'Copiar códigos de clase'}
     </button>
   );
 }
@@ -152,7 +152,7 @@ function Paginador({ n, pag, ir }: { n: number; pag: number; ir: (p: number) => 
   );
 }
 
-export function Horarios({ horarios, pag, setPag, movil }: { horarios: H[]; pag: number; setPag: (p: number) => void; movil: boolean }) {
+export function Horarios({ horarios, pag, setPag, movil, paisaje }: { horarios: H[]; pag: number; setPag: (p: number) => void; movil: boolean; paisaje?: boolean }) {
   const [activa, setActiva] = useState<string | null>(null);
   const [dia, setDia] = useState(0);
   const [giro, setGiro] = useState(false);
@@ -160,6 +160,14 @@ export function Horarios({ horarios, pag, setPag, movil }: { horarios: H[]; pag:
   const [dir, setDir] = useState(1);
   const h = horarios[pag];
   const ir = (p: number) => { setDir(p >= pag ? 1 : -1); setPag(p); setActiva(null); };
+  if (paisaje) return (<>
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div key={pag} className="pa-sem" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.18 }}>
+        <Semana h={h} activa={activa} setActiva={setActiva} fit />
+      </motion.div>
+    </AnimatePresence>
+    <section className="pa-lista"><h2>Qué inscribir · opción {pag + 1}</h2><Lista h={h} i={pag} activa={activa} setActiva={setActiva} /></section>
+  </>);
   return (<>
     <AnimatePresence mode="wait" custom={dir} initial={false}>
       <motion.article key={pag} className="hor" custom={dir}
