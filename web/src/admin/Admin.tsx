@@ -4,11 +4,54 @@ import { API_URL } from '../api.ts';
 import { Logo } from '../Marca.tsx';
 import './admin.css';
 
-// Panel privado: leer, exportar y borrar opiniones. Las visitas y métricas se ven en Grafana (VITE_GRAFANA_URL).
+// Panel privado, solo en local (npm run admin): quién está en la página ahora, y leer, exportar y borrar opiniones.
+// Las visitas y métricas históricas se ven en Grafana (VITE_GRAFANA_URL).
 // El token vive en sessionStorage (se borra al cerrar la pestaña) y vence a los 60 minutos; no hay cookies.
 const GRAFANA_URL: string = import.meta.env.VITE_GRAFANA_URL ?? '';
 const CLAVE = 'sincruce-admin';
 const PREGUNTAS: [string, string][] = [['logro', 'Qué quería lograr'], ['confuso', 'Qué no entendió'], ['falto', 'Qué le faltó'], ['usarias', 'Lo usaría'], ['coincide', 'Coincide con un horario real']];
+// Respuestas cerradas: clave de la API, etiqueta corta y texto de cada valor (los mismos de Opinion.tsx).
+const CERRADAS: [string, string, Record<string, string>][] = [
+  ['logroOk', 'Logró su horario', { si: 'Sí', masomenos: 'Más o menos', no: 'No' }],
+  ['facil', 'Facilidad', { 1: '1/5', 2: '2/5', 3: '3/5', 4: '4/5', 5: '5/5' }],
+  ['usariaOk', 'La usaría', { si: 'Sí', talvez: 'Tal vez', no: 'No' }],
+  ['antes', 'Antes tardaba', { lt30: '< 30 min', '30a60': '30–60 min', '1a2h': '1–2 h', gt2h: '> 2 h' }],
+  ['esSuyo', 'Es su programa', { si: 'Sí', no: 'No, miraba' }],
+  ['jornada', 'Jornada', { diurna: 'Diurna', nocturna: 'Nocturna', nose: 'No sabe' }],
+  ['trabaja', 'Trabaja', { no: 'No', dia: 'De día', noche: 'De noche', turnos: 'Por turnos' }],
+  ['fuente', 'Llegó por', { estado: 'Estado de WhatsApp', companero: 'Un compañero', grupo: 'Grupo de WhatsApp', otro: 'Otro' }],
+];
+const hm = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+const DIAS = ['lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const filtros = (o: Op) => [
+  o.prio && o.prio !== 'eq' && `prioriza ${{ hu: 'pocos huecos', di: 'pocos días', ta: 'tarde' }[o.prio as string] ?? o.prio}`,
+  o.diasNo && `libre: ${String(o.diasNo).split(',').map((d) => DIAS[+d]).join(', ')}`,
+  o.desde ? `desde ${hm(+o.desde)}` : '', o.hasta ? `hasta ${hm(+o.hasta)}` : '',
+  o.maxDias ? `máx. ${o.maxDias} días` : '', o.maxHueco ? `hueco ≤ ${o.maxHueco} min` : '', o.sedeNo && `sin sede ${o.sedeNo}`,
+].filter(Boolean).join(' · ');
+
+type Presencia = { ahora: number; detalle: { programa: string | null; semestre: string | null; personas: number }[] };
+// Cuántas personas hay en la página ahora (latidos de los últimos ~2 min). Se actualiza sola cada 15 s.
+function EnVivo({ s, onSalir }: { s: Sesion; onSalir: () => void }) {
+  const [p, setP] = useState<Presencia | null>(null), [err, setErr] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    const leer = async () => {
+      try { const j = (await (await pedir(s, '/presencia')).json()) as Presencia; if (vivo) { setP(j); setErr(false); } }
+      catch (e) { if (e instanceof SesionVencida) onSalir(); else if (vivo) setErr(true); }
+    };
+    void leer(); const t = setInterval(() => void leer(), 15_000);
+    return () => { vivo = false; clearInterval(t); };
+  }, [s, onSalir]);
+  return (
+    <section className="ad-vivo" aria-live="polite" aria-label="Personas en la página ahora">
+      <p className="ad-vivo-n"><b>{p ? p.ahora : '…'}</b> {p?.ahora === 1 ? 'persona en la página ahora' : 'personas en la página ahora'}</p>
+      {p && p.detalle.length > 0 && <ul>{p.detalle.map((d, i) => <li key={i}><span>{d.programa ?? 'sin programa'}{d.semestre && ` · sem. ${d.semestre}`}</span><b>{d.personas}</b></li>)}</ul>}
+      {err && <p className="ad-err">No pude leer la presencia. Si la API estaba dormida, espera un minuto.</p>}
+    </section>
+  );
+}
+
 type Sesion = { token: string; expira: number };
 type Op = { id: number; creado: string; programa: string | null; semestre: string | null; opcion: number | null; combinaciones: number | null; contacto: string | null } & Record<string, string | number | null>;
 type Pagina = { content: Op[]; page: { number: number; totalPages: number; totalElements: number } };
@@ -82,6 +125,7 @@ function Opiniones({ s, onSalir }: { s: Sesion; onSalir: () => void }) {
           <button type="button" className="ad-btn" onClick={onSalir}><LogOut aria-hidden="true" />Salir</button>
         </div>
       </header>
+      <EnVivo s={s} onSalir={onSalir} />
       <p className="ad-sub">{datos ? `${datos.page.totalElements} ${datos.page.totalElements === 1 ? "opinión" : "opiniones"}` : 'Cargando…'} · la sesión vence a las {new Date(s.expira).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}</p>
       {err && <p className="ad-err" role="alert">{err}</p>}
       {datos?.content.length === 0 && <p className="empty">Todavía no hay opiniones.</p>}
@@ -92,6 +136,8 @@ function Opiniones({ s, onSalir }: { s: Sesion; onSalir: () => void }) {
               <b>{fecha(o.creado)}</b>
               <span>{[o.programa, o.semestre && `sem. ${o.semestre}`, o.opcion && `opción ${o.opcion}`, o.combinaciones != null && `${o.combinaciones.toLocaleString('es-CO')} combinaciones`].filter(Boolean).join(' · ')}</span>
             </div>
+            {CERRADAS.some(([k]) => o[k] != null) && <dl className="ad-cerradas">{CERRADAS.filter(([k]) => o[k] != null).map(([k, n, v]) => <div key={k}><dt>{n}</dt><dd>{v[String(o[k])] ?? o[k]}</dd></div>)}</dl>}
+            {filtros(o) && <p className="ad-filtros"><small>Filtros que usaba</small>{filtros(o)}</p>}
             {PREGUNTAS.filter(([k]) => o[k]).map(([k, q]) => <p key={k}><small>{q}</small>{o[k]}</p>)}
             {o.contacto && <p className="ad-contacto"><small>Contacto</small>{o.contacto}</p>}
             <div className="ad-borrar">

@@ -30,7 +30,7 @@ class EventoService {
                 r.tipo(), visitante(ip, navegador), r.programa(), r.semestre(), r.combinaciones());
     }
 
-    private String visitante(String ip, String ua) {
+    String visitante(String ip, String ua) {
         try {
             var m = Mac.getInstance("HmacSHA256"); m.init(new SecretKeySpec(secreto, "HmacSHA256"));
             return HexFormat.of().formatHex(m.doFinal((LocalDate.now(ZoneOffset.UTC) + "|" + ip + "|" + (ua == null ? "" : ua)).getBytes(StandardCharsets.UTF_8)), 0, 8);

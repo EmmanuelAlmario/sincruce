@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "test": "node ../solver/solver.test.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "admin": "vite --mode admin --port 4801 --strictPort --open /admin.html"
   },
   "dependencies": {
     "lucide-react": "^1.91.0",

@@ -26,3 +26,13 @@
 .ad-contacto{background:var(--ok-bg);border-radius:10px;padding:8px 12px}
 .ad-borrar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}
 .ad-pag{display:flex;justify-content:center;align-items:center;gap:14px;margin-top:20px}
+
+.ad-vivo{margin-top:18px;background:var(--in);color:#fff;border-radius:var(--rad);padding:16px 18px;display:grid;gap:10px}
+.ad-vivo-n{font-size:15px}.ad-vivo-n b{font:700 34px/1 Poppins;letter-spacing:-.02em;color:var(--ci);margin-right:6px;font-variant-numeric:tabular-nums}
+.ad-vivo ul{list-style:none;padding:0;display:grid;gap:4px}
+.ad-vivo li{display:flex;justify-content:space-between;gap:12px;font:500 13px "Martian Mono"}
+.ad-vivo .ad-err{color:#FFD4D4}
+.ad-cerradas{display:flex;flex-wrap:wrap;gap:6px}
+.ad-cerradas div{display:flex;gap:6px;align-items:baseline;background:var(--papel);border:1px solid var(--linea);border-radius:999px;padding:4px 10px;font-size:13px}
+.ad-cerradas dt{color:var(--suave);font-weight:600;font-size:12px}.ad-cerradas dd{margin:0;font-weight:600;color:var(--in)}
+.ad-filtros{font:500 13px "Martian Mono";color:var(--tinta)}

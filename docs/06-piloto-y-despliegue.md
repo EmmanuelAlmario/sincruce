@@ -14,6 +14,8 @@ Java 21, Spring Boot 4.2 y PostgreSQL. Guarda las opiniones; la pantalla sigue s
 | `POST /api/admin/login` | Clave (y código 2FA) a cambio de una sesión de 60 minutos. |
 | `GET /api/admin/opiniones` | Lista paginada. Solo con sesión. |
 | `DELETE /api/admin/opiniones/{id}` | Borra una opinión y su contacto. Solo con sesión. |
+| `POST /api/latido` | «Sigo en la página»: lo manda la app cada minuto. Solo en memoria, no se guarda. |
+| `GET /api/admin/presencia` | Personas en la página ahora, por programa y semestre. Solo con sesión. |
 | `GET /api/admin/opiniones.csv` | Exporta todo; neutraliza celdas que empiecen por `=`, `+`, `-` o `@` para que Excel no las ejecute como fórmula. |
 | `GET /api/salud` | Para que la plataforma sepa que está viva. |
 
@@ -27,7 +29,7 @@ Java 21, Spring Boot 4.2 y PostgreSQL. Guarda las opiniones; la pantalla sigue s
 1. **Neon:** crear un proyecto, copiar la cadena de conexión y separar usuario, clave y host para las variables de arriba.
 2. **Render:** nuevo Web Service desde el repositorio, carpeta `api`, entorno Docker; poner las variables. Revisar que `/api/salud` responda.
 3. **Vercel:** importar el repositorio (en Settings > General pon **Root Directory** = `web`; el `web/vercel.json` ya trae los comandos de construcción). En Settings > Environment Variables poner `VITE_API_URL` con la dirección de Render (sin `/` al final) y volver a desplegar; en Render poner `SINCRUCE_CORS_ORIGIN` con la dirección de Vercel.
-4. Entrar a `https://<tu-sitio>/admin` para leer las respuestas.
+4. Leer las respuestas en el panel local: `cd web && npm run admin` (ver `07-panel-y-metricas.md`).
 
 ## Piloto
 - Empieza con 3 a 5 estudiantes de Software (único programa comprobado contra su PDF).

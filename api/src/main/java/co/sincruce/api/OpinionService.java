@@ -22,7 +22,7 @@ class OpinionService {
     @Transactional
     long guardar(OpinionRequest r) {
         var o = new Opinion(r);
-        if (o.getLogro().isEmpty() && o.getConfuso().isEmpty() && o.getFalto().isEmpty() && o.getUsarias().isEmpty() && o.getCoincide().isEmpty())
+        if (o.vacia())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Escribe al menos una respuesta.");
         o = opiniones.save(o);
         var c = Opinion.limpia(r.contacto());

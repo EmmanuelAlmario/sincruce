@@ -102,7 +102,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--in);width:18px;height:
 .opinion h2{font:600 clamp(26px,4vw,34px)/1.1 Poppins;letter-spacing:-.03em;color:var(--in);margin-bottom:10px}
 .op-intro{color:var(--suave);margin-bottom:18px;text-wrap:pretty}
 #op{display:grid;gap:16px;background:var(--hoja);border:1px solid var(--linea);border-radius:var(--rad);padding:20px;box-shadow:0 12px 28px -18px rgba(15,20,51,.4)}
-#op-campos{display:grid;gap:16px}
+#op-campos,#op-cerradas{display:grid;gap:16px}
 #op textarea,#op input[name=contacto]{font:400 15px/1.5 Poppins;color:var(--tinta);background:var(--papel);border:1.5px solid var(--linea);border-radius:10px;padding:10px 12px;width:100%;resize:vertical}
 #op input[name=contacto]{min-height:44px}
 #op textarea:hover,#op input:hover{border-color:var(--ci)}

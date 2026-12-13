@@ -39,6 +39,23 @@ class OpinionApiTest {
         assertThat(o.getPrograma()).isEqualTo("TDSOF_2022"); assertThat(o.getCombinaciones()).isEqualTo(74918); assertThat(o.getCreado()).isNotNull();
     }
 
+    @Test void guardaSoloRespuestasCerradasYLosFiltros() throws Exception {
+        mvc.perform(post("/api/opiniones").contentType(MediaType.APPLICATION_JSON).content(
+                "{\"trabaja\":\"noche\",\"logroOk\":\"si\",\"facil\":4,\"fuente\":\"estado\",\"contexto\":{\"programa\":\"TDSOF_2022\",\"semestre\":\"1\","
+                + "\"prefs\":{\"prio\":\"hu\",\"diasNo\":\"0,4\",\"desde\":600,\"hasta\":0,\"maxDias\":3,\"maxHueco\":90,\"sedeNo\":\"\"}}}"))
+                .andExpect(status().isCreated());
+        var o = opiniones.findAll().stream().filter(x -> "noche".equals(x.getTrabaja())).findFirst().orElseThrow();
+        assertThat(o.getFacil()).isEqualTo(4); assertThat(o.getDiasNo()).isEqualTo("0,4"); assertThat(o.getDesde()).isEqualTo(600); assertThat(o.getMaxDias()).isEqualTo(3);
+        var csv = mvc.perform(get("/api/admin/opiniones.csv").header("Authorization", token())).andReturn().getResponse().getContentAsString();
+        assertThat(csv.lines().findFirst().orElseThrow()).contains("trabaja", "logro_ok", "dias_no", "max_hueco");
+    }
+
+    @Test void rechazaRespuestasCerradasFueraDeLaLista() throws Exception {
+        mvc.perform(post("/api/opiniones").contentType(MediaType.APPLICATION_JSON).content("{\"trabaja\":\"x\"}")).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/opiniones").contentType(MediaType.APPLICATION_JSON).content("{\"facil\":6}")).andExpect(status().isBadRequest());
+        mvc.perform(post("/api/opiniones").contentType(MediaType.APPLICATION_JSON).content("{\"logroOk\":\"si\",\"contexto\":{\"prefs\":{\"diasNo\":\"9\"}}}")).andExpect(status().isBadRequest());
+    }
+
     @Test void rechazaUnaOpinionSinNingunaRespuesta() throws Exception {
         mvc.perform(post("/api/opiniones").contentType(MediaType.APPLICATION_JSON).content("{\"logro\":\"   \"}")).andExpect(status().isBadRequest());
     }
@@ -57,6 +74,32 @@ class OpinionApiTest {
         mvc.perform(get("/api/admin/opiniones").header("Authorization", token())).andExpect(status().isOk()).andExpect(jsonPath("$.content[0].id").isNumber());
         var csv = mvc.perform(get("/api/admin/opiniones.csv").header("Authorization", token())).andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
         assertThat(csv).contains("\"'=HYPERLINK(\"\"x\"\")\"").contains("3000000000"); // sin inyección de fórmulas
+    }
+
+    @Test void elLatidoSeVeEnLaPresenciaDelPanel() throws Exception {
+        mvc.perform(post("/api/latido").contentType(MediaType.APPLICATION_JSON).content("{\"programa\":\"TDSOF_2022\",\"semestre\":\"1\"}").header("User-Agent", "prueba-latido")).andExpect(status().isNoContent());
+        mvc.perform(post("/api/latido").contentType(MediaType.APPLICATION_JSON).content("{\"programa\":\"" + "x".repeat(41) + "\"}")).andExpect(status().isBadRequest());
+        mvc.perform(get("/api/admin/presencia")).andExpect(status().isUnauthorized());
+        mvc.perform(get("/api/admin/presencia").header("Authorization", token())).andExpect(status().isOk())
+                .andExpect(jsonPath("$.ahora").value(org.hamcrest.Matchers.greaterThanOrEqualTo(1)))
+                .andExpect(jsonPath("$.detalle[?(@.programa == 'TDSOF_2022')].personas").exists());
+    }
+
+    @Test void elPanelSoloAceptaElOrigenLocal() throws Exception {
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options("/api/admin/opiniones").header("Origin", "http://localhost:4801").header("Access-Control-Request-Method", "GET"))
+                .andExpect(header().string("Access-Control-Allow-Origin", "http://localhost:4801"));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options("/api/admin/opiniones").header("Origin", "http://localhost:4800").header("Access-Control-Request-Method", "GET"))
+                .andExpect(status().isForbidden()); // el sitio publicado ya no puede usar el panel
+    }
+
+    @Test void laPresenciaOlvidaAQuienDejaDeLatirYTieneTecho() {
+        var p = new PresenciaService();
+        p.latir("a", "TDSOF_2022", "1", 0); p.latir("b", "TDSOF_2022", "1", 0); p.latir("c", null, null, 100_000);
+        var r = p.resumen(120_000);
+        assertThat(r.ahora()).isEqualTo(3); assertThat(r.detalle().getFirst().personas()).isEqualTo(2);
+        assertThat(p.resumen(PresenciaService.VENTANA_MS + 1).ahora()).isEqualTo(1); // a y b ya no laten
+        for (int i = 0; i < PresenciaService.TOPE + 50; i++) p.latir("v" + i, null, null, 200_000);
+        assertThat(p.resumen(200_000).ahora()).isEqualTo(PresenciaService.TOPE);
     }
 
     @Test void respondeSalud() throws Exception { mvc.perform(get("/api/salud")).andExpect(status().isOk()); }
